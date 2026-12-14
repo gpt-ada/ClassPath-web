@@ -69,7 +69,7 @@ def compare_planners(request, *, reader=None, top_k=1):
     planning = PlanningInput.from_request(request)
     if reader is None:
         reader = ClassPathCatalogReader(ClassPathConfig.from_env(ROOT / ".env"),
-                                        data_dir=ROOT / "final" / "data" / "scoped")
+                                        data_dir=ROOT / "course_data" / "rl" / "scoped")
     start = perf_counter()
     catalog, source, raw = reader.load_catalog(planning.term, planning.required + planning.optional,
                                                 include_raw=True)
@@ -85,7 +85,7 @@ def compare_planners(request, *, reader=None, top_k=1):
     csp_seconds = perf_counter() - start
     start = perf_counter()
     rl = plan_with_config(planning, catalog, top_k=top_k, config=PlannerConfig(
-        checkpoint=ROOT / "final" / "models" / "best_model.zip", seed=7))
+        checkpoint=ROOT / "models" / "best_model.zip", seed=7))
     rl_seconds = perf_counter() - start
     for row in csp_schedules:
         selection = _csp_selection(row, planning.term, catalog)

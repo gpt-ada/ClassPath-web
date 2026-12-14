@@ -1,4 +1,4 @@
--r final/requirements.txt
+-r requirements-rl.txt
 fastapi==0.165.2
 uvicorn==0.40.0
 requests==2.34.2
