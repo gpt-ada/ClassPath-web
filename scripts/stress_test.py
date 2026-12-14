@@ -1,4 +1,4 @@
-"""Run from the ClassPath root: python stress_test.py"""
+"""Run from the ClassPath root: python -m scripts.stress_test"""
 import contextlib
 import json
 import os
