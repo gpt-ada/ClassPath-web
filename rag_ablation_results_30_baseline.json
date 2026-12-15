@@ -1,0 +1,1434 @@
+{
+  "model": "qwen3:4b",
+  "requests": 30,
+  "summary": {
+    "LLM only": {
+      "candidates": 36,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": 7,
+      "failed": 0,
+      "time": 0.0
+    },
+    "Exact only": {
+      "candidates": 19,
+      "valid_ids": 19,
+      "offered": 19,
+      "empty": 7,
+      "failed": 10,
+      "time": 12.008017000000109
+    },
+    "Hybrid": {
+      "candidates": 63,
+      "valid_ids": 63,
+      "offered": 63,
+      "empty": 0,
+      "failed": 10,
+      "time": 31.914574199994604
+    }
+  },
+  "records": [
+    {
+      "test": 1,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 235. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 235"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 1,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 235. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 23500"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.7021102999988216,
+      "term": "2026-fall"
+    },
+    {
+      "test": 1,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 235. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 23500"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.6521119999997609,
+      "term": "2026-fall"
+    },
+    {
+      "test": 2,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 260. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 260"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 2,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 260. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 26000"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.5694998999988456,
+      "term": "2026-fall"
+    },
+    {
+      "test": 2,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 260. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 26000"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.5556550000001153,
+      "term": "2026-fall"
+    },
+    {
+      "test": 3,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 350. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 350"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 3,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 350. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 35000"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.6291636000005383,
+      "term": "2026-fall"
+    },
+    {
+      "test": 3,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 350. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 35000"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.5946450999999797,
+      "term": "2026-fall"
+    },
+    {
+      "test": 4,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 235 and CSCI 260. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 235",
+        "CSCI 260"
+      ],
+      "optional": [],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 4,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 235 and CSCI 260. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 23500",
+        "CSCI 26000"
+      ],
+      "optional": [],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.5746440000002622,
+      "term": "2026-fall"
+    },
+    {
+      "test": 4,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 235 and CSCI 260. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 23500",
+        "CSCI 26000"
+      ],
+      "optional": [],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.550430299999789,
+      "term": "2026-fall"
+    },
+    {
+      "test": 5,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 160 and would prefer CSCI 235. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 160"
+      ],
+      "optional": [
+        "CSCI 235"
+      ],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 5,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 160 and would prefer CSCI 235. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 16000"
+      ],
+      "optional": [
+        "CSCI 23500"
+      ],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.5811682000003202,
+      "term": "2026-fall"
+    },
+    {
+      "test": 5,
+      "category": "Explicit IDs",
+      "prompt": "For Fall 2026, I need CSCI 160 and would prefer CSCI 235. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 16000"
+      ],
+      "optional": [
+        "CSCI 23500"
+      ],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.6263430999988486,
+      "term": "2026-fall"
+    },
+    {
+      "test": 6,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Artificial Intelligence. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "Artificial Intelligence"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 6,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Artificial Intelligence. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 35000"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.554323000000295,
+      "term": "2026-fall"
+    },
+    {
+      "test": 6,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Artificial Intelligence. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 35000"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.5529667999999219,
+      "term": "2026-fall"
+    },
+    {
+      "test": 7,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Natural Language Processing. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "Natural Language Processing"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 7,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Natural Language Processing. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 49362"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.610911900001156,
+      "term": "2026-fall"
+    },
+    {
+      "test": 7,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Natural Language Processing. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 49362"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.5668595999995887,
+      "term": "2026-fall"
+    },
+    {
+      "test": 8,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Data Communications and Networks. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "Data Communications and Networks"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 8,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Data Communications and Networks. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course 'Data Communications and Networks' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 8,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Data Communications and Networks. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course 'Data Communications and Networks' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 9,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I would prefer Computer Theory 1. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "Computer Theory 1"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 9,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I would prefer Computer Theory 1. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 26500"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.6378408000000491,
+      "term": "2026-fall"
+    },
+    {
+      "test": 9,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I would prefer Computer Theory 1. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 26500"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.6022090000005846,
+      "term": "2026-fall"
+    },
+    {
+      "test": 10,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Artificial Intelligence and would prefer Natural Language Processing. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "Artificial Intelligence"
+      ],
+      "optional": [
+        "Natural Language Processing"
+      ],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 10,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Artificial Intelligence and would prefer Natural Language Processing. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 35000"
+      ],
+      "optional": [
+        "CSCI 49362"
+      ],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.5842446999995445,
+      "term": "2026-fall"
+    },
+    {
+      "test": 10,
+      "category": "Explicit names",
+      "prompt": "For Fall 2026, I need Artificial Intelligence and would prefer Natural Language Processing. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 35000"
+      ],
+      "optional": [
+        "CSCI 49362"
+      ],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.6310850999998365,
+      "term": "2026-fall"
+    },
+    {
+      "test": 11,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to artificial intelligence. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "artificial intelligence"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 11,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to artificial intelligence. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 35000"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 1,
+      "offered": 1,
+      "empty": false,
+      "failed": false,
+      "time": 0.6065644000009343,
+      "term": "2026-fall"
+    },
+    {
+      "test": 11,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to artificial intelligence. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 35000"
+      ],
+      "optional": [
+        "CSCI 39532",
+        "CSCI 49393",
+        "CSCI 49394"
+      ],
+      "candidates": 4,
+      "valid_ids": 4,
+      "offered": 4,
+      "empty": false,
+      "failed": false,
+      "time": 12.73470880000059,
+      "term": "2026-fall"
+    },
+    {
+      "test": 12,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to machine learning. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 12,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to machine learning. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.6113113000010344,
+      "term": "2026-fall"
+    },
+    {
+      "test": 12,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to machine learning. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [],
+      "optional": [
+        "CSCI 35000",
+        "CSCI 49394",
+        "MATH 10150",
+        "CSCI 49362"
+      ],
+      "candidates": 4,
+      "valid_ids": 4,
+      "offered": 4,
+      "empty": false,
+      "failed": false,
+      "time": 0.5672658999992564,
+      "term": "2026-fall"
+    },
+    {
+      "test": 13,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to computer networking. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 13,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to computer networking. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.6397885999995196,
+      "term": "2026-fall"
+    },
+    {
+      "test": 13,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to computer networking. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [],
+      "optional": [
+        "CSCI 41500",
+        "CSCI 49375",
+        "MATH 37200",
+        "CSCI 37200",
+        "CSCI 16000"
+      ],
+      "candidates": 5,
+      "valid_ids": 5,
+      "offered": 5,
+      "empty": false,
+      "failed": false,
+      "time": 0.691977999998926,
+      "term": "2026-fall"
+    },
+    {
+      "test": 14,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to cybersecurity. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 14,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to cybersecurity. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.5660134999998263,
+      "term": "2026-fall"
+    },
+    {
+      "test": 14,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to cybersecurity. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [],
+      "optional": [
+        "CSCI 49375",
+        "CSCI 49381"
+      ],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 5.629761700000017,
+      "term": "2026-fall"
+    },
+    {
+      "test": 15,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to databases. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 15,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to databases. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.6702382000003126,
+      "term": "2026-fall"
+    },
+    {
+      "test": 15,
+      "category": "Single interest",
+      "prompt": "For Fall 2026, I want courses related to databases. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [],
+      "optional": [
+        "CSCI 39530",
+        "CSCI 23200",
+        "CSCI 43500"
+      ],
+      "candidates": 3,
+      "valid_ids": 3,
+      "offered": 3,
+      "empty": false,
+      "failed": false,
+      "time": 1.4088550999986182,
+      "term": "2026-fall"
+    },
+    {
+      "test": 16,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to artificial intelligence and networking. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "artificial intelligence",
+        "networking"
+      ],
+      "optional": [],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 16,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to artificial intelligence and networking. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course 'networking' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 16,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to artificial intelligence and networking. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course 'networking' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 17,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to machine learning and computer vision. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 17,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to machine learning and computer vision. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.6215169000006426,
+      "term": "2026-fall"
+    },
+    {
+      "test": 17,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to machine learning and computer vision. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [],
+      "optional": [
+        "CSCI 35000",
+        "CSCI 12100",
+        "MATH 37200",
+        "CSCI 37200",
+        "CSCI 49394",
+        "CSCI 39100",
+        "CSCI 39200",
+        "CSCI 39300"
+      ],
+      "candidates": 8,
+      "valid_ids": 8,
+      "offered": 8,
+      "empty": false,
+      "failed": false,
+      "time": 1.6292894999987766,
+      "term": "2026-fall"
+    },
+    {
+      "test": 18,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to databases and cybersecurity. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "databases",
+        "cybersecurity"
+      ],
+      "optional": [],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 18,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to databases and cybersecurity. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course 'databases' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 18,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to databases and cybersecurity. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course 'databases' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 19,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to software engineering and operating systems. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "software engineering",
+        "operating systems"
+      ],
+      "optional": [],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 19,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to software engineering and operating systems. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 40500",
+        "CSCI 34000"
+      ],
+      "optional": [],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.5646919999999227,
+      "term": "2026-fall"
+    },
+    {
+      "test": 19,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to software engineering and operating systems. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 40500",
+        "CSCI 34000"
+      ],
+      "optional": [
+        "CSCI 13500",
+        "CSCI 23500",
+        "CSCI 33500",
+        "CSCI 26700"
+      ],
+      "candidates": 6,
+      "valid_ids": 6,
+      "offered": 6,
+      "empty": false,
+      "failed": false,
+      "time": 0.6124540000000707,
+      "term": "2026-fall"
+    },
+    {
+      "test": 20,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to natural language processing and data science. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "natural language processing",
+        "data science"
+      ],
+      "optional": [],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 20,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to natural language processing and data science. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course 'data science' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 20,
+      "category": "Multiple interests",
+      "prompt": "For Fall 2026, I want courses related to natural language processing and data science. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course 'data science' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 21,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 235 and would prefer Natural Language Processing. I also want courses related to artificial intelligence. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 235"
+      ],
+      "optional": [
+        "Natural Language Processing"
+      ],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 21,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 235 and would prefer Natural Language Processing. I also want courses related to artificial intelligence. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 23500"
+      ],
+      "optional": [
+        "CSCI 49362"
+      ],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.5603341999994882,
+      "term": "2026-fall"
+    },
+    {
+      "test": 21,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 235 and would prefer Natural Language Processing. I also want courses related to artificial intelligence. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 23500"
+      ],
+      "optional": [
+        "CSCI 49362",
+        "CSCI 35000",
+        "CSCI 39532",
+        "CSCI 49393",
+        "CSCI 49394"
+      ],
+      "candidates": 6,
+      "valid_ids": 6,
+      "offered": 6,
+      "empty": false,
+      "failed": false,
+      "time": 0.6061893000005512,
+      "term": "2026-fall"
+    },
+    {
+      "test": 22,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 260 and want courses related to networking. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 260"
+      ],
+      "optional": [
+        "networking"
+      ],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 22,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 260 and want courses related to networking. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course 'networking' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 22,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 260 and want courses related to networking. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course 'networking' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 23,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 350 and want courses related to machine learning. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 350"
+      ],
+      "optional": [
+        "machine learning"
+      ],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 23,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 350 and want courses related to machine learning. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course 'machine learning' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 23,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 350 and want courses related to machine learning. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course 'machine learning' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 24,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 235 and want courses related to databases. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 235"
+      ],
+      "optional": [
+        "databases"
+      ],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 24,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 235 and want courses related to databases. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course 'databases' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 24,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 235 and want courses related to databases. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course 'databases' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 25,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 160 and want courses related to software engineering. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 160"
+      ],
+      "optional": [
+        "software engineering"
+      ],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 25,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 160 and want courses related to software engineering. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [
+        "CSCI 16000"
+      ],
+      "optional": [
+        "CSCI 40500"
+      ],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.5573230999998486,
+      "term": "2026-fall"
+    },
+    {
+      "test": 25,
+      "category": "Mixed",
+      "prompt": "For Fall 2026, I need CSCI 160 and want courses related to software engineering. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [
+        "CSCI 16000"
+      ],
+      "optional": [
+        "CSCI 40500",
+        "CSCI 13500",
+        "CSCI 23500",
+        "CSCI 33500"
+      ],
+      "candidates": 5,
+      "valid_ids": 5,
+      "offered": 5,
+      "empty": false,
+      "failed": false,
+      "time": 0.5778665999987425,
+      "term": "2026-fall"
+    },
+    {
+      "test": 26,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I need CSCI 99999. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 99999"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 26,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I need CSCI 99999. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course CSCI 99999 could not be found in our course catalog. Please verify the course ID or provide the course name."
+    },
+    {
+      "test": 26,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I need CSCI 99999. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course CSCI 99999 could not be found in our course catalog. Please verify the course ID or provide the course name."
+    },
+    {
+      "test": 27,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I would prefer a course called Intergalactic Software Engineering. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "Intergalactic Software Engineering"
+      ],
+      "optional": [],
+      "candidates": 1,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 27,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I would prefer a course called Intergalactic Software Engineering. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course 'Intergalactic Software Engineering' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 27,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I would prefer a course called Intergalactic Software Engineering. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course 'Intergalactic Software Engineering' could not be found in our course catalog. Please verify the course name or provide the course ID."
+    },
+    {
+      "test": 28,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I need CSCI 235 and would prefer CSCI 99999. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [
+        "CSCI 235"
+      ],
+      "optional": [
+        "CSCI 99999"
+      ],
+      "candidates": 2,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": false,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 28,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I need CSCI 235 and would prefer CSCI 99999. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "failed": true,
+      "error": "Course CSCI 99999 could not be found in our course catalog. Please verify the course ID or provide the course name."
+    },
+    {
+      "test": 28,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I need CSCI 235 and would prefer CSCI 99999. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "failed": true,
+      "error": "Course CSCI 99999 could not be found in our course catalog. Please verify the course ID or provide the course name."
+    },
+    {
+      "test": 29,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I want courses related to underwater robotics. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 29,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I want courses related to underwater robotics. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.5747137999987899,
+      "term": "2026-fall"
+    },
+    {
+      "test": 29,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I want courses related to underwater robotics. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [],
+      "optional": [
+        "CSCI 39536",
+        "CSCI 49394"
+      ],
+      "candidates": 2,
+      "valid_ids": 2,
+      "offered": 2,
+      "empty": false,
+      "failed": false,
+      "time": 0.6078923000004579,
+      "term": "2026-fall"
+    },
+    {
+      "test": 30,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I want courses related to quantum game development. I want 12 to 16 credits.",
+      "mode": "LLM only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.0,
+      "term": "2026-fall"
+    },
+    {
+      "test": 30,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I want courses related to quantum game development. I want 12 to 16 credits.",
+      "mode": "Exact only",
+      "required": [],
+      "optional": [],
+      "candidates": 0,
+      "valid_ids": 0,
+      "offered": 0,
+      "empty": true,
+      "failed": false,
+      "time": 0.5916145999999571,
+      "term": "2026-fall"
+    },
+    {
+      "test": 30,
+      "category": "Invalid or ambiguous",
+      "prompt": "For Fall 2026, I want courses related to quantum game development. I want 12 to 16 credits.",
+      "mode": "Hybrid",
+      "required": [],
+      "optional": [
+        "CSCI 12100",
+        "MATH 10150",
+        "CSCI 39544",
+        "CSCI 39597",
+        "CSCI 39541",
+        "CSCI 39548"
+      ],
+      "candidates": 6,
+      "valid_ids": 6,
+      "offered": 6,
+      "empty": false,
+      "failed": false,
+      "time": 1.5160070000001724,
+      "term": "2026-fall"
+    }
+  ]
+}
