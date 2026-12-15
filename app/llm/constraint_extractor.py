@@ -3,6 +3,7 @@ import os
 import requests
 from pydantic import ValidationError
 import re
+import json
 
 from app.schemas import PlanningRequest, InterpretedRequest
 from app.rag.course_resolver import CourseResolver
@@ -16,55 +17,123 @@ OLLAMA_URL = os.getenv(
 MODEL_NAME = os.getenv("OLLAMA_MODEL", "qwen3:4b")
 
 INTERPRETATION_PROMPT = """
-You interpret university course scheduling requests.
+You extract information from university course scheduling requests.
 
-Extract only information provided by the student.
-Do not recommend courses or invent information.
+Extract only information explicitly provided by the student.
+Do not recommend courses, invent requirements, or assume missing information.
+Treat every request independently.
 
-COURSE RULES:
-- Required courses are specific courses the student must take.
-- Optional courses are specific courses the student would prefer
-  to take but does not strictly require.
-- Completed courses are courses the student says they finished.
+COURSE CLASSIFICATION RULES:
+- Required courses are specific courses the student explicitly must take.
+- Optional courses are specific courses the student explicitly prefers to take.
+- Completed courses are specific courses the student says they finished.
 - Preserve course IDs and course names as provided by the student.
-- Do not attempt to resolve course names into course IDs.
+- Do not resolve course names into course IDs.
 - Do not infer prerequisites or completed courses.
+- A general academic subject is NOT a specific course request.
+- Phrases such as "courses related to", "courses about",
+  "interested in", and "want to learn about" indicate academic interests.
+- Academic interests must NOT appear in required or optional unless
+  the student separately and explicitly requests that specific course.
+- Do not convert an academic interest into a required or optional course,
+  even if a course with that name might exist.
+- If no specific courses are requested, required and optional must be empty.
 
 ACADEMIC INTEREST RULES:
-- Only extract interests when the student requests related courses,
-  not when they request specific course names.
+- Extract academic interests when the student requests related courses
+  or expresses an interest in studying a subject.
 - Convert informal interests into standard academic subjects.
-  Do not copy full sentences or descriptions.
+- Do not copy full sentences or descriptions.
 - Each entry represents one academic topic to search independently.
 - Keep synonyms and closely related search terms together in one string.
 - Separate different academic subjects into different strings.
 - Do not invent interests or recommend courses.
 
-Examples:
+CLASSIFICATION EXAMPLES:
 
 "I need Artificial Intelligence and Natural Language Processing."
 required: ["Artificial Intelligence", "Natural Language Processing"]
+optional: []
+academic_interests: []
+
+"I want courses related to artificial intelligence."
+required: []
+optional: []
+academic_interests: ["artificial intelligence"]
+
+"I want courses related to artificial intelligence and networking."
+required: []
+optional: []
+academic_interests: ["artificial intelligence", "networking"]
+
+"I need CSCI 260 and want courses related to networking."
+required: ["CSCI 260"]
+optional: []
+academic_interests: ["networking"]
+
+"I need CSCI 350 and want courses related to machine learning."
+required: ["CSCI 350"]
+optional: []
+academic_interests: ["machine learning"]
+
+"I would prefer to take Natural Language Processing."
+required: []
+optional: ["Natural Language Processing"]
 academic_interests: []
 
 "I want courses about how computers communicate with each other."
 required: []
+optional: []
 academic_interests: ["computer networking, data communications, network protocols"]
 
 "I want to build intelligent agents that understand human language."
 required: []
+optional: []
 academic_interests: ["artificial intelligence agents", "natural language processing"]
 
 "I'm interested in networking and machine learning."
 required: []
+optional: []
 academic_interests: ["networking", "machine learning"]
 
 "I want courses related to image recognition and computer vision."
 required: []
+optional: []
 academic_interests: ["image recognition, computer vision"]
 
 "I need Artificial Intelligence and want other AI-related courses."
 required: ["Artificial Intelligence"]
+optional: []
 academic_interests: ["artificial intelligence"]
+
+INCOMPLETE REQUEST RULES:
+- Never invent information to complete an incomplete request.
+- If no specific courses are mentioned, return empty course lists.
+- If no academic interests are mentioned, return an empty interest list.
+- If the request is vague, unrelated, or contains insufficient information,
+  return only the information that can actually be extracted.
+- Do not generate clarification questions yourself.
+- Missing information will be handled by the application.
+
+Examples:
+
+"I want a schedule."
+term: null
+required: []
+optional: []
+completed: []
+academic_interests: []
+min_credits: null
+max_credits: null
+
+"Make me a schedule for Fall 2026."
+term: "2026-fall"
+required: []
+optional: []
+completed: []
+academic_interests: []
+min_credits: null
+max_credits: null
 
 SCHEDULING RULES:
 - Represent semesters using the format YYYY-fall or YYYY-spring.
@@ -79,8 +148,13 @@ SCHEDULING RULES:
   student explicitly requests an exact number of credits.
 - Never use zero as a default credit limit.
 - If either credit limit is unspecified, return null for it.
+- Extract credit limits exactly as stated, even if they conflict.
+- Never correct, discard, or replace contradictory constraints.
+- Return conflicting values as provided by the student.
+- The application is responsible for detecting conflicts.
 
 Credit examples:
+
 "12 to 16 credits":
 min_credits: 12
 max_credits: 16
@@ -105,6 +179,10 @@ max_credits: 18
 min_credits: 12
 max_credits: null
 
+"At least 18 credits but no more than 12 credits":
+min_credits: 18
+max_credits: 12
+
 No credit requirement specified:
 min_credits: null
 max_credits: null
@@ -114,10 +192,18 @@ max_credits: null
 - If time preferences are missing, return null.
 - If no days should be avoided, return an empty list.
 
+"I cannot attend classes on Fridays or before 10 AM.":
+  earliest_start: "10:00"
+  latest_end: null
+  avoid_days: ["Fri"]
+
 OUTPUT RULES:
 - Return only the JSON object matching the provided schema.
 - Include every field.
 - Do not include explanations or Markdown.
+- Represent missing values using the JSON literal null.
+- Never return "null", "None", or an empty string for missing values.
+- Null values must not be enclosed in quotation marks.
 """
 
 
@@ -168,11 +254,39 @@ def interpret_request(student_prompt: str) -> InterpretedRequest:
     print(f"Output tokens: {response_data['eval_count']}")
 
     try:
-        return InterpretedRequest.model_validate_json(content)
+        data = json.loads(content)
+
+        for field in ("term", "min_credits", "max_credits"):
+            value = data.get(field)
+            if isinstance(value, str) and value.lower().strip() == "null":
+                data[field] = None
+
+        prefs = data.get("prefs")
+
+        if isinstance(prefs, dict):
+            for field in ("earliest_start", "latest_end"):
+                value = prefs.get(field)
+                if isinstance(value, str) and value.lower().strip() == "null":
+                    prefs[field] = None
+
+        return InterpretedRequest.model_validate(data)
 
     except ValidationError as error:
+        if any(
+            "min_credits cannot exceed max_credits" in issue["msg"]
+            for issue in error.errors()
+        ):
+            raise ValueError(
+                "Your minimum credit requirement exceeds your "
+                "maximum credit requirement. Please correct your "
+                "credit range and resubmit your complete request."
+            ) from error
+
         raise ValueError(
-            f"LLM produced an invalid request interpretation: {error}"
+            "Your request could not be interpreted correctly. "
+            "Please rephrase and resubmit your complete request, "
+            "including your semester, credit range, and requested "
+            "courses or academic interests."
         ) from error
 
 
@@ -201,11 +315,25 @@ def extract_constraints(student_prompt: str) -> PlanningRequest:
     elif request.max_credits is None:
         missing.append("your maximum number of credits")
 
-    if missing:
-        raise ValueError(
-            "Please specify " + " and ".join(missing) + "."
+    if not (
+        request.required
+        or request.optional
+        or request.academic_interests
+    ):
+        missing.append(
+            "the courses you want to take or "
+            "the subjects you are interested in"
         )
 
+    if missing:
+        raise ValueError(
+            "Your request is missing: "
+            + "; ".join(missing)
+            + ". Please resubmit your complete request, "
+            "including any information you previously provided. "
+            "Include the semester and year, desired credit range, "
+            "and requested courses or academic interests."
+        )
     resolver = CourseResolver()
 
     if not any(term == request.term for _, term in resolver.course_terms):
@@ -293,7 +421,13 @@ def extract_constraints(student_prompt: str) -> PlanningRequest:
         if course_id not in required
         and course_id not in completed
     ))
-
+    if not required and not optional:
+        raise ValueError(
+            "No matching courses were found for your request. "
+            "Please provide different courses or academic interests "
+            "and resubmit your complete request, including your "
+            "semester and credit range."
+        )
     return PlanningRequest(
         term=request.term,
         required=required,

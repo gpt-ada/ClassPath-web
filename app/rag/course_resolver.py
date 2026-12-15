@@ -5,7 +5,10 @@ from pathlib import Path
 from app.rag.course_loader import load_courses
 
 DATA_DIR = Path(__file__).resolve().parent.parent.parent / "course_data"
-
+def _normalize_title(title: str) -> str:
+    title = title.upper()
+    title = title.replace("&", " AND ")
+    return " ".join(title.split())
 
 def _load_courses_from_json() -> list[dict]:
     courses = []
@@ -47,7 +50,7 @@ class CourseResolver:
         self.course_titles = {}
 
         for course in courses:
-            title = " ".join((course.get("title") or "").upper().split())
+            title = _normalize_title(course.get("title") or "")
             if not title:
                 continue
             course_id = course["course_id"].upper()
@@ -84,8 +87,11 @@ class CourseResolver:
                 "Please verify the course ID or provide the course name."
             )
 
-        # Exact course title match.
-        matches = self.course_titles.get(course_id, set())
+        # Exact normalized course title match.
+        matches = self.course_titles.get(
+            _normalize_title(original),
+            set(),
+        )
 
         if len(matches) == 1:
             return next(iter(matches))
