@@ -8,6 +8,7 @@ from app.evaluation import validate_schedule
 from app.planning import PlanningInput
 from app.rl.rewards import score_preferences
 from app.rl_adapter import PlannerConfig, plan_with_config
+from app.summary import build_summary, infeasible_credit_message, max_possible_credits
 from app.rl_live_catalog import ClassPathCatalogReader, ClassPathConfig
 from csp_solver import solve
 
@@ -74,6 +75,19 @@ def compare_planners(request, *, reader=None, top_k=1):
     catalog, source, raw = reader.load_catalog(planning.term, planning.required + planning.optional,
                                                 include_raw=True)
     retrieval = perf_counter() - start
+
+    # Skip both planners when the request can't add up to the minimum credits.
+    possible = max_possible_credits(raw["courses"], planning.required + planning.optional)
+    if possible < planning.min_credits:
+        message = infeasible_credit_message(possible, planning.min_credits)
+        empty_csp = {"schedules": [], "report": {"blocked": {}, "warnings": {}, "nodes_explored": 0,
+                                                 "hit_node_limit": False, "skipped": message}}
+        empty_rl = {"schedules": [], "report": {"planner": "maskable_ppo", "outcomes": [],
+                                                "skipped": message}}
+        return {"data": source, "timing_seconds": {"retrieval": retrieval, "csp": 0.0, "rl": 0.0},
+                "csp": empty_csp, "rl": empty_rl,
+                "summary": build_summary([], empty_csp["report"], empty_rl, infeasible=message)}
+
     csp_courses = build_courses(planning.term, deepcopy(raw["courses"]),
                                 deepcopy(raw["sections"]), deepcopy(raw["meetings"]))
     attach_saved_prereqs(csp_courses, planning.term)
@@ -96,4 +110,5 @@ def compare_planners(request, *, reader=None, top_k=1):
         row["meeting_details"] = _meeting_details(row, catalog)
     return {"data": source, "timing_seconds": {"retrieval": retrieval, "csp": csp_seconds, "rl": rl_seconds},
             "csp": {"schedules": csp_schedules, "report": csp_report},
-            "rl": rl}
+            "rl": rl,
+            "summary": build_summary(csp_schedules, csp_report, rl)}
