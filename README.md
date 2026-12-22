@@ -74,6 +74,12 @@ Open `http://127.0.0.1:8000/docs` to try the endpoints:
 | `POST /compare` | `/interpret` and `/plan` in one call; used by the Open WebUI Pipe. |
 | `POST /schedule` | CSP only; works without Supabase using `course_data/*.json`. |
 
+`/plan` and `/compare` responses include a `summary` with plain-English
+results for the UI (`status`: `both`, `csp_only`, `rl_only`, `none` or
+`infeasible`, plus a `headline` and one sentence per planner). Requests whose
+courses can't reach the minimum credits return `infeasible` right away
+without running the planners. The RL model is loaded once and reused.
+
 Web frontends listed in `CORS_ORIGINS` may call the API. The Open WebUI Pipe
 in `scripts/open_webui_classpath.py` forwards chat messages to `/compare`.
 The live comparison reads course and section records from Supabase and uses

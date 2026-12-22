@@ -7,6 +7,7 @@ import json
 from numbers import Integral
 import os
 from pathlib import Path
+from threading import Lock
 from typing import Callable
 
 from app.planning import PlanningInput, Schedule
@@ -22,6 +23,28 @@ def useful_masked_reasons(masked) -> dict:
     return {str(slot): list(reasons) for slot, reasons in masked.items()
             if any(reason != PADDING_REASON for reason in reasons)}
 from app.rl_data import copy_catalog
+
+_MODEL_CACHE: dict = {}
+_MODEL_LOCK = Lock()
+
+
+def cached_model(checkpoint, env, loader=None):
+    """Load the PPO checkpoint once per process and reuse it.
+
+    Loading takes most of the RL time on small requests. Every request uses the
+    same checkpoint, capacity and encoder, so the observation and action spaces
+    match; the first load still validates them against a real env. The cache
+    key includes the file's modification time, so replacing the model file
+    picks up the new one without a restart."""
+    path = Path(checkpoint).resolve()
+    key = (str(path), path.stat().st_mtime_ns)
+    with _MODEL_LOCK:
+        if key not in _MODEL_CACHE:
+            if loader is None:
+                from app.rl.training import load_model as loader
+            _MODEL_CACHE.clear()
+            _MODEL_CACHE[key] = loader(path, env=env, device="cpu")
+        return _MODEL_CACHE[key]
 
 
 def make_hook(spec):
@@ -169,8 +192,7 @@ def plan_with_config(request, courses, top_k=3, *, config: PlannerConfig, model=
         if model is None:
             if not checkpoint:
                 raise ValueError("Set CLASSPATH_RL_CHECKPOINT or use an explicitly configured planner")
-            from app.rl.training import load_model
-            model = load_model(checkpoint, env=env, device="cpu")
+            model = cached_model(checkpoint, env)
         if hasattr(model, "set_random_seed"):
             model.set_random_seed(config.seed)
         results, seen = [], set()
