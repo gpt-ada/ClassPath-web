@@ -1,16 +1,6 @@
 
-import os
-import requests
-
+from app.llm.client import get_client
 from app.rag.retriever import CourseRetriever
-
-
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "http://localhost:11434/api/chat"
-)
-
-MODEL_NAME = os.getenv("OLLAMA_MODEL", "qwen3:4b")
 
 
 class RAGService:
@@ -64,38 +54,8 @@ Student question:
 {question}
 """
 
-        response = requests.post(
-            OLLAMA_URL,
-            json={
-                "model": MODEL_NAME,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": system_prompt,
-                    },
-                    {
-                        "role": "user",
-                        "content": user_prompt,
-                    },
-                ],
-                "stream": False,
-                "think": False,
-                "options": {
-                    "temperature": 0
-                },
-            },
-            timeout=120,
-        )
-
-        response.raise_for_status()
-
-        content = response.json()["message"]["content"]
-
-        # remove any qwen reasoning text that appears before </think>.
-        if "</think>" in content:
-            content = content.split("</think>", 1)[1]
-
-        return content.strip()
+        # The client strips any <think> reasoning text from Qwen.
+        return get_client().chat(system_prompt, user_prompt)
 
 
 if __name__ == "__main__":

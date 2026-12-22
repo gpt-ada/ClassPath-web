@@ -40,9 +40,16 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-comparison.txt
 ```
 
-The live comparison needs a local `.env` containing
-`CLASSPATH_SUPABASE_URL` and `CLASSPATH_SUPABASE_KEY` for the ClassPath
-project, plus Ollama with the `qwen3:4b` and `nomic-embed-text` models.
+Copy `.env.example` to `.env` and fill it in. The live comparison needs:
+
+- `SUPABASE_URL` and `SUPABASE_KEY` for any Supabase project that uses the
+  schema in `archive/supabase/schema.sql` (the older `CLASSPATH_SUPABASE_URL`
+  and `CLASSPATH_SUPABASE_KEY` names still work).
+- A language model. By default this is local Ollama with the `qwen3:4b` and
+  `nomic-embed-text` models. To use a hosted OpenAI-compatible API such as
+  Groq instead, set `LLM_PROVIDER=openai`, `LLM_BASE_URL`, `LLM_MODEL` and
+  `LLM_API_KEY` (see `.env.example`).
+
 Keep credentials out of version control. Start the API from the repository
 root:
 
@@ -50,14 +57,32 @@ root:
 .\.venv\Scripts\python.exe -m uvicorn app.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000/docs` to use `/compare`. The Open WebUI Pipe in
-`scripts/open_webui_classpath.py` can forward chat messages to that endpoint.
-The live comparison reads course and section records from ClassPath Supabase
-and uses the scoped catalog as its reviewed RL reference; `models/` supplies
-the saved policy. The endpoint runs inference and does not train the model.
+On macOS or Linux:
 
-To run the tracked automated tests without live services:
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-comparison.txt
+.venv/bin/python -m uvicorn app.api:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/docs` to try the endpoints:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /health` | Shows which model provider is configured and whether Supabase is set. |
+| `POST /interpret` | `{"message": ...}` → structured constraints the user can review and edit. |
+| `POST /plan` | `{"constraints": ..., "top_k": 1-3}` → CSP and RL schedules with evaluation. |
+| `POST /compare` | `/interpret` and `/plan` in one call; used by the Open WebUI Pipe. |
+| `POST /schedule` | CSP only; works without Supabase using `course_data/*.json`. |
+
+Web frontends listed in `CORS_ORIGINS` may call the API. The Open WebUI Pipe
+in `scripts/open_webui_classpath.py` forwards chat messages to `/compare`.
+The live comparison reads course and section records from Supabase and uses
+the scoped catalog as its reviewed RL reference; `models/` supplies the saved
+policy. The endpoint runs inference and does not train the model. The
+embedding index is built once at startup if it is missing.
+
+To run the automated tests without live services:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q tests/test_api.py tests/test_course_source.py tests/test_csp_solver.py tests/test_eval_bruteforce.py tests/test_eval_planners.py tests/test_prereq_checks.py tests/test_prereq_parser.py
+.\.venv\Scripts\python.exe -m pytest -q tests
 ```

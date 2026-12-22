@@ -24,3 +24,4 @@ Thumbs.db
 *.safetensors
 app/rag/course_embeddings.json
 app/test_supabase.py
+result*.json

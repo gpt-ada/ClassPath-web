@@ -117,3 +117,94 @@ def test_scheduler_fetches_only_requested_courses(monkeypatch):
         "min_credits": 0, "max_credits": 18,
     }))
     assert seen["ids"] == frozenset({"CSCI 23500", "STAT 21300"})
+
+
+# --- Endpoints added for the web UI -------------------------------------------
+
+from app.config import Settings
+
+PLAN = {
+    "term": "2026-fall", "required": ["CSCI 23500"], "optional": [],
+    "completed": ["CSCI 13500", "CSCI 15000", "MATH 15000"],
+    "min_credits": 0, "max_credits": 18,
+}
+
+
+def with_supabase(monkeypatch):
+    monkeypatch.setattr(api, "settings", Settings.from_env(env_file=None, environ={
+        "SUPABASE_URL": "https://test.supabase.co", "SUPABASE_KEY": "k"}))
+
+
+def test_health(client):
+    body = client.get("/health").json()
+    assert body["status"] == "ok"
+    assert "supabase_configured" in body
+
+
+def test_interpret_returns_editable_constraints(client, monkeypatch):
+    monkeypatch.setattr(api, "ensure_embedding_index", lambda: None)
+    monkeypatch.setattr(api, "extract_constraints", fake_extractor(PLAN))
+    res = client.post("/interpret", json={"message": "Fall 2026, CSCI 235"})
+    assert res.status_code == 200
+    assert res.json()["constraints"]["required"] == ["CSCI 23500"]
+
+
+def test_plan_uses_edited_constraints_and_top_k(client, monkeypatch):
+    with_supabase(monkeypatch)
+    seen = {}
+
+    def fake_compare(constraints, top_k):
+        seen["required"], seen["top_k"] = constraints.required, top_k
+        return {"csp": {"schedules": []}, "rl": {"schedules": []}, "timing_seconds": {}}
+
+    monkeypatch.setattr(api, "compare_planners", fake_compare)
+    edited = {**PLAN, "required": ["CSCI 23500", "CSCI 26000"]}
+    res = client.post("/plan", json={"constraints": edited, "top_k": 3})
+    assert res.status_code == 200
+    assert seen == {"required": ["CSCI 23500", "CSCI 26000"], "top_k": 3}
+    assert res.json()["constraints"]["required"] == ["CSCI 23500", "CSCI 26000"]
+
+
+def test_plan_without_supabase_is_503(client, monkeypatch):
+    monkeypatch.setattr(api, "settings", Settings.from_env(env_file=None, environ={}))
+    res = client.post("/plan", json={"constraints": PLAN})
+    assert res.status_code == 503
+
+
+def test_plan_rejects_top_k_out_of_range(client):
+    assert client.post("/plan", json={"constraints": PLAN, "top_k": 10}).status_code == 422
+
+
+def test_compare_still_works_for_open_webui(client, monkeypatch):
+    with_supabase(monkeypatch)
+    monkeypatch.setattr(api, "ensure_embedding_index", lambda: None)
+    monkeypatch.setattr(api, "extract_constraints", fake_extractor(PLAN))
+    monkeypatch.setattr(api, "compare_planners",
+                        lambda constraints, top_k: {"csp": {}, "rl": {}, "top_k": top_k})
+    body = client.post("/compare", json={"message": "x"}).json()
+    assert body["top_k"] == 1 and body["constraints"]["term"] == "2026-fall"
+
+
+def test_llm_outage_is_503(client, monkeypatch):
+    from app.llm.client import LLMError
+
+    def down(message):
+        raise LLMError("Could not reach the language model service.")
+
+    monkeypatch.setattr(api, "ensure_embedding_index", lambda: None)
+    monkeypatch.setattr(api, "extract_constraints", down)
+    res = client.post("/interpret", json={"message": "x"})
+    assert res.status_code == 503
+
+
+def test_overlong_or_blank_message_is_422(client):
+    assert client.post("/interpret", json={"message": "x" * 5000}).status_code == 422
+    assert client.post("/interpret", json={"message": "   "}).status_code == 422
+
+
+def test_cors_allows_local_frontend(client):
+    res = client.options("/plan", headers={
+        "Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type"})
+    assert res.status_code == 200
+    assert res.headers["access-control-allow-origin"] == "http://localhost:5173"

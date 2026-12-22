@@ -1,19 +1,13 @@
 
 import json
-import os
+import logging
 from pathlib import Path
 
-import requests
-
+from app.config import get_settings
+from app.llm.client import LLMClient
 from app.rag.course_loader import load_courses
 
-
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "http://localhost:11434/api/chat",
-).replace("/api/chat", "/api/embed")
-
-EMBEDDING_MODEL = "nomic-embed-text"
+log = logging.getLogger(__name__)
 
 INDEX_PATH = Path(__file__).resolve().parent / "course_embeddings.json"
 
@@ -35,23 +29,14 @@ def build_embedding_index():
         for course in courses
     ]
 
-    response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": EMBEDDING_MODEL,
-            "input": documents,
-        },
-        timeout=300,
-    )
-    response.raise_for_status()
-
-    embeddings = response.json()["embeddings"]
+    model = get_settings().embed_model
+    embeddings = LLMClient(timeout=300).embed(documents, model=model)
 
     if len(embeddings) != len(courses):
         raise ValueError("Embedding count does not match course count.")
 
     index = {
-        "model": EMBEDDING_MODEL,
+        "model": model,
         "courses": courses,
         "embeddings": embeddings,
     }
@@ -61,10 +46,10 @@ def build_embedding_index():
         encoding="utf-8",
     )
 
-    print(f"Indexed {len(courses)} courses.")
-    print(f"Embedding dimensions: {len(embeddings[0])}")
-    print(f"Saved index to: {INDEX_PATH}")
+    log.info("Indexed %d courses (%d dimensions) to %s",
+             len(courses), len(embeddings[0]), INDEX_PATH)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     build_embedding_index()
