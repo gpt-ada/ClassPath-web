@@ -74,3 +74,15 @@ def test_rl_model_is_loaded_once(tmp_path):
     third = cached_model(checkpoint, env="env", loader=loader)
     assert third is not first and len(loads) == 2
     _MODEL_CACHE.clear()
+
+
+def test_meeting_details_include_class_dates():
+    from app.comparison import _meeting_details
+    catalog = {"CSCI 23500": {"sections": [{
+        "id": "S1", "type": "lecture", "schedule_type": "scheduled",
+        "meetings": [{"days": ["Tue", "Thu"], "start": "08:30", "end": "09:45"}],
+        "source_evidence": {"meetings": [{"meeting_index": 0, "start_date": "2026-08-28", "end_date": "2026-12-21"}]},
+    }]}}
+    details = _meeting_details({"selections": [{"course_id": "CSCI 23500", "section_ids": ["S1"]}]}, catalog)
+    assert details[0]["meetings"] == [{"days": ["Tue", "Thu"], "start": "08:30", "end": "09:45",
+                                       "start_date": "2026-08-28", "end_date": "2026-12-21"}]

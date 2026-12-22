@@ -2,6 +2,7 @@
 // VITE_DEMO_MODE=true). Built from real ClassPath results for Fall 2026; the
 // interpreter here is a simple keyword parser, not the real LLM.
 
+import { TERM_DATES } from "../lib/dates";
 import { ApiError, type Constraints, type Day, type MeetingDetail, type PlanResult, type PlannedSchedule } from "./types";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -75,7 +76,7 @@ export function buildDemoResult(constraints: Constraints): PlanResult {
     credits += known.credits;
     details.push({
       course_id: course, section_id: `${course.replace(" ", "")}-01`, component: "lecture", schedule_type: "scheduled",
-      meetings: [{ days: known.days, start: known.start, end: known.end }],
+      meetings: [{ days: known.days, start: known.start, end: known.end, ...demoDates(constraints.term) }],
     });
   }
   if (credits < constraints.min_credits) {
@@ -99,6 +100,11 @@ export function buildDemoResult(constraints: Constraints): PlanResult {
           csp: `Found 1 schedule. The best one has ${credits} credits.`,
           rl: "Got within 2 credits of your minimum, then ran out of courses that fit. It picks one section at a time and can't undo a choice." },
   };
+}
+
+function demoDates(term: string) {
+  const dates = TERM_DATES[term];
+  return dates ? { start_date: dates.start, end_date: dates.end } : {};
 }
 
 export async function demoPlan(constraints: Constraints): Promise<PlanResult> {

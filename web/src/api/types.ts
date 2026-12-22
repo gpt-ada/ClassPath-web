@@ -23,6 +23,8 @@ export interface Meeting {
   days: Day[] | null;
   start: string | null; // "HH:MM"
   end: string | null;
+  start_date?: string | null; // first class, "YYYY-MM-DD"
+  end_date?: string | null; // last class
 }
 
 export interface MeetingDetail {

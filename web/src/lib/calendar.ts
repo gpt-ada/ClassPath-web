@@ -18,6 +18,8 @@ export interface Block {
   day: Day;
   start: number; // minutes after midnight
   end: number;
+  startDate: string | null;
+  endDate: string | null;
   color: (typeof COURSE_COLORS)[number];
 }
 
@@ -70,6 +72,7 @@ export function buildBlocks(details: MeetingDetail[]): { blocks: Block[]; unsche
         blocks.push({
           key: `${d.section_id}-${i}-${day}`, courseId: d.course_id, component: capitalize(d.component ?? "Class"),
           day, start: toMinutes(m.start!), end: toMinutes(m.end!), color: colors.get(d.course_id)!,
+          startDate: m.start_date ?? null, endDate: m.end_date ?? null,
         });
       }
     });

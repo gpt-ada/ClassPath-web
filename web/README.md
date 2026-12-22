@@ -2,7 +2,9 @@
 
 A React + TypeScript frontend for ClassPath. Students describe the schedule they
 want in a chat on the left; the schedule appears on a weekly calendar on the
-right, with a **CSP | RL** toggle to compare the two planners.
+right, with a **CSP | RL** toggle to compare the two planners. Arrows under the
+calendar step through the weeks of the semester, with real dates under each
+day; the calendar opens on the first week that has classes.
 
 ## Run it
 

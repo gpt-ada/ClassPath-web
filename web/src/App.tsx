@@ -63,6 +63,7 @@ export default function App() {
         />
         <SchedulePanel
           state={state}
+          term={constraints?.term ?? DEFAULT_TERM}
           avoidDays={(constraints?.prefs.avoid_days ?? []) as Day[]}
           onSelectPlanner={(planner) => dispatch({ type: "selectPlanner", planner })}
           onSelectResult={(index) => dispatch({ type: "selectResult", index })}
@@ -72,6 +73,8 @@ export default function App() {
     </div>
   );
 }
+
+const DEFAULT_TERM = "2026-fall";
 
 function errorText(error: unknown): string {
   return error instanceof ApiError ? error.message : "Something went wrong.";
