@@ -62,8 +62,20 @@ def _meeting_details(schedule, catalog):
             details.append({"course_id": selection["course_id"], "section_id": section_id,
                             "component": section.get("type"),
                             "schedule_type": section.get("schedule_type", "unknown"),
-                            "meetings": deepcopy(section.get("meetings") or [])})
+                            "meetings": _with_dates(section)})
     return details
+
+
+def _with_dates(section):
+    """Meetings plus the first and last class dates from the source rows, so
+    the web calendar can show real dates. Runtime meetings and source rows are
+    both ordered by meeting_index."""
+    meetings = deepcopy(section.get("meetings") or [])
+    rows = (section.get("source_evidence") or {}).get("meetings") or []
+    for meeting, row in zip(meetings, rows):
+        meeting["start_date"] = row.get("start_date")
+        meeting["end_date"] = row.get("end_date")
+    return meetings
 
 
 def compare_planners(request, *, reader=None, top_k=1):

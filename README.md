@@ -87,6 +87,13 @@ the scoped catalog as its reviewed RL reference; `models/` supplies the saved
 policy. The endpoint runs inference and does not train the model. The
 embedding index is built once at startup if it is missing.
 
+## Web UI
+
+A React frontend lives in `web/`: chat on the left, weekly calendar on the
+right, with a CSP | RL toggle. See [web/README.md](web/README.md). To try it
+without the backend, run `cd web && npm install && npm run dev` and open
+`http://localhost:5173/?demo`.
+
 To run the automated tests without live services:
 
 ```powershell
