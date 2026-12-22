@@ -3,17 +3,16 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from app.config import Settings, get_settings, validate_service_url
 from app.planning import DATA_DIR, normalize_course_id
 from app.rl_data import CourseDataStore, normalize_catalog
 
-CLASSPATH_URL = "https://kxjppqyawhfjclbidtwc.supabase.co"
 RULE_FIELDS = ("prerequisites", "corequisites", "pre_or_corequisites")
 COMPONENTS = {"LEC": "lecture", "REC": "recitation", "LAB": "laboratory",
               "SEM": "seminar", "IND": "independent_study", "RSC": "research", "INT": "internship"}
@@ -21,26 +20,30 @@ COMPONENTS = {"LEC": "lecture", "REC": "recitation", "LAB": "laboratory",
 
 @dataclass(frozen=True)
 class ClassPathConfig:
+    """Which Supabase project to read. Any project with the ClassPath schema
+    (archive/supabase/schema.sql) works; set SUPABASE_URL and SUPABASE_KEY."""
     api_key: str = field(repr=False)
-    url: str = CLASSPATH_URL
+    url: str = ""
 
     def __post_init__(self):
-        if self.url.rstrip("/") != CLASSPATH_URL:
-            raise ValueError("Only the ClassPath Supabase project is supported.")
+        if not isinstance(self.url, str) or not self.url.strip():
+            raise ValueError("Set SUPABASE_URL in the environment or .env.")
+        object.__setattr__(self, "url", validate_service_url(self.url.strip(), "SUPABASE_URL"))
         if not isinstance(self.api_key, str) or not self.api_key.strip():
-            raise ValueError("Set CLASSPATH_SUPABASE_KEY in the local environment or --env-file.")
+            raise ValueError("Set SUPABASE_KEY in the environment or .env.")
+
+    @property
+    def project(self) -> str:
+        return urlparse(self.url).hostname.split(".")[0]
+
+    @classmethod
+    def from_settings(cls, settings: Settings):
+        return cls(settings.supabase_key, settings.supabase_url)
 
     @classmethod
     def from_env(cls, env_file=None):
-        values = {}
-        if env_file is not None:
-            for line in Path(env_file).read_text(encoding="utf-8-sig").splitlines():
-                key, sep, value = line.strip().removeprefix("export ").partition("=")
-                if sep and key.strip() in {"CLASSPATH_SUPABASE_URL", "CLASSPATH_SUPABASE_KEY"}:
-                    values[key.strip()] = value.strip().strip("\"'")
-        values.update(os.environ)
-        return cls(values.get("CLASSPATH_SUPABASE_KEY", ""),
-                   values.get("CLASSPATH_SUPABASE_URL", CLASSPATH_URL))
+        settings = Settings.from_env(env_file) if env_file is not None else get_settings()
+        return cls.from_settings(settings)
 
 
 class _NoRedirects(HTTPRedirectHandler):
@@ -68,7 +71,7 @@ class ClassPathCatalogReader:
         result, total = [], None
         while True:
             params.update(limit=self.page_size, offset=len(result))
-            url = CLASSPATH_URL + "/rest/v1/" + table + "?" + urlencode(params)
+            url = self.config.url + "/rest/v1/" + table + "?" + urlencode(params)
             headers = {"apikey": self.config.api_key, "Accept-Profile": "public",
                        "Accept": "application/json", "Prefer": "count=exact"}
             if self.config.api_key.startswith("eyJ"):
@@ -161,7 +164,7 @@ class ClassPathCatalogReader:
                                               "allowed_section_combinations") if row.get(key)}
             if extra:
                 catalog[normalize_course_id(row["course_id"])]["restrictions"] = extra
-        report = {"data_source": "supabase", "project": "kxjppqyawhfjclbidtwc",
+        report = {"data_source": "supabase", "project": self.config.project,
                   "retrieved_at": datetime.now(timezone.utc).isoformat(),
                   "counts": {key: len(value) for key, value in tables.items()},
                   "pages": self.pages, "raw_fingerprint": raw_fingerprint, "changed_rules": changes,

@@ -68,7 +68,7 @@ def _meeting_details(schedule, catalog):
 def compare_planners(request, *, reader=None, top_k=1):
     planning = PlanningInput.from_request(request)
     if reader is None:
-        reader = ClassPathCatalogReader(ClassPathConfig.from_env(ROOT / ".env"),
+        reader = ClassPathCatalogReader(ClassPathConfig.from_env(),
                                         data_dir=ROOT / "course_data" / "rl" / "scoped")
     start = perf_counter()
     catalog, source, raw = reader.load_catalog(planning.term, planning.required + planning.optional,

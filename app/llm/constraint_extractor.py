@@ -1,20 +1,15 @@
-import os
-
-import requests
-from pydantic import ValidationError
-import re
 import json
+import logging
+import re
+
+from pydantic import ValidationError
 
 from app.schemas import PlanningRequest, InterpretedRequest
 from app.rag.course_resolver import CourseResolver
 from app.rag.retriever import CourseRetriever
+from app.llm.client import get_client
 
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "http://localhost:11434/api/chat"
-)
-
-MODEL_NAME = os.getenv("OLLAMA_MODEL", "qwen3:4b")
+log = logging.getLogger(__name__)
 
 INTERPRETATION_PROMPT = """
 You extract information from university course scheduling requests.
@@ -214,48 +209,10 @@ def interpret_request(student_prompt: str) -> InterpretedRequest:
     prefs_schema = schema["$defs"]["SchedulingPreferences"]
     prefs_schema["required"] = list(prefs_schema["properties"])
 
-    response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": MODEL_NAME,
-            "messages": [
-                {
-                    "role": "system",
-                    "content": INTERPRETATION_PROMPT,
-                },
-                {
-                    "role": "user",
-                    "content": student_prompt,
-                },
-            ],
-            "stream": False,
-            "think": False,
-            "format": schema,
-            "options": {
-                "temperature": 0,
-                "num_ctx": 8192,
-            },
-        },
-        timeout=120,
-    )
-
-    response.raise_for_status()
-    response_data = response.json()
-
-    content = response_data["message"]["content"]
-
-    print("\nRequest interpretation:")
-    print(content)
-
-    print("\nInterpretation performance:")
-    print(f"Model: {response_data.get('model')}")
-    print(f"Total time: {response_data['total_duration'] / 1e9:.2f}s")
-    print(f"Input tokens: {response_data['prompt_eval_count']}")
-    print(f"Output tokens: {response_data['eval_count']}")
+    data = get_client().chat_json(INTERPRETATION_PROMPT, student_prompt, schema)
+    log.info("Request interpretation: %s", json.dumps(data))
 
     try:
-        data = json.loads(content)
-
         for field in ("term", "min_credits", "max_credits"):
             value = data.get(field)
             if isinstance(value, str) and value.lower().strip() == "null":
@@ -387,19 +344,15 @@ def extract_constraints(student_prompt: str) -> PlanningRequest:
                 ) * 0.90,
             )
 
-            print(f"\nSemantic retrieval: {query}")
-            print(f"Threshold: {threshold:.4f}")
+            log.info("Semantic retrieval: %s (threshold %.4f)", query, threshold)
 
             for result in results:
                 course = result["course"]
                 course_id = course["course_id"]
                 score = result["score"]
 
-                print(
-                    f"{course_id} | {course['title']} | "
-                    f"Score: {score:.4f} | "
-                    f"{'Accepted' if score >= threshold else 'Rejected'}"
-                )
+                log.info("%s | %s | score %.4f | %s", course_id, course["title"], score,
+                         "accepted" if score >= threshold else "rejected")
 
                 if score < threshold:
                     continue

@@ -10,6 +10,17 @@ from pathlib import Path
 from typing import Callable
 
 from app.planning import PlanningInput, Schedule
+
+PADDING_REASON = "padded candidate slot"
+
+
+def useful_masked_reasons(masked) -> dict:
+    """Drop the environment's empty padding slots (about 2,000 per rollout) so
+    the API report keeps only real reasons, such as a missing prerequisite."""
+    if not isinstance(masked, dict):
+        return {}
+    return {str(slot): list(reasons) for slot, reasons in masked.items()
+            if any(reason != PADDING_REASON for reason in reasons)}
 from app.rl_data import copy_catalog
 
 
@@ -182,7 +193,8 @@ def plan_with_config(request, courses, top_k=3, *, config: PlannerConfig, model=
                     break
             report["outcomes"].append({"rollout": rollout, "ended": done, "successful_stop": successful_stop,
                 **{key: deepcopy(info.get(key)) for key in ("is_success", "failed", "warnings",
-                    "missing_required", "minimum_credit_shortfall", "unavailable_courses", "masked_reasons")}})
+                    "missing_required", "minimum_credit_shortfall", "unavailable_courses")},
+                "masked_reasons": useful_masked_reasons(info.get("masked_reasons"))})
             if not done:
                 report["step_limits"] += 1
                 continue

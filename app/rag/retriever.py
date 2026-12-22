@@ -1,18 +1,13 @@
 
 import json
-import os
 import re
 from pathlib import Path
 
 import numpy as np
-import requests
+
+from app.llm.client import get_client
 
 INDEX_PATH = Path(__file__).resolve().parent / "course_embeddings.json"
-
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "http://localhost:11434/api/chat",
-).replace("/api/chat", "/api/embed")
 
 
 class CourseRetriever:
@@ -25,21 +20,13 @@ class CourseRetriever:
         self.embedding_model = index["model"]
 
     def embed_query(self, query: str):
-        response = requests.post(
-            OLLAMA_URL,
-            json={
-                "model": self.embedding_model,
-                "input": f"search_query: {query}",
-            },
-            timeout=120,
-        )
+        # The query must use the same model the index was built with.
+        vector = get_client().embed(
+            [f"search_query: {query}"],
+            model=self.embedding_model,
+        )[0]
 
-        response.raise_for_status()
-
-        return np.array(
-            response.json()["embeddings"][0],
-            dtype=float,
-        )
+        return np.array(vector, dtype=float)
 
     def search(
         self,
