@@ -112,7 +112,7 @@ button:disabled { cursor: not-allowed; }
 .confirm-card.submitted { background: #fafbfd; }
 .card-title { font-size: 14px; font-weight: 600; color: var(--ink); }
 .constraint-rows { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.constraint-row { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: start; }
+.constraint-row { display: grid; grid-template-columns: 104px 1fr; gap: 10px; align-items: start; }
 .constraint-row dt { font-size: 12px; font-weight: 500; color: #8a90ab; padding-top: 3px; }
 .constraint-row dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--navy); }
@@ -125,6 +125,7 @@ button:disabled { cursor: not-allowed; }
 .day-toggles { display: flex; gap: 6px; }
 .day-toggle { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: #fff; font-size: 12px; }
 .day-toggle.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.field-hint { font-size: 11px; color: var(--faint); margin-top: 6px; }
 .field-error { margin: 0; font-size: 12px; color: var(--danger); }
 
 /* Buttons */
@@ -229,4 +230,17 @@ button:disabled { cursor: not-allowed; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Classes on days the student asked to avoid (a preference, not a rule) */
+.avoid-banner {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius);
+  background: #fff7e6; border: 1px solid #f3d9a4; margin-top: -4px;
+}
+.avoid-banner p { margin: 0; flex: 1; font-size: 13px; line-height: 1.45; color: #5c4210; }
+.avoid-banner strong { color: #3d2b06; }
+.course-block.on-avoided-day { outline: 2px dashed var(--warn); outline-offset: -2px; }
+.avoid-flag {
+  display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 6px; border-radius: 50%;
+  background: var(--warn); color: #fff; font-size: 10px; font-weight: 700; vertical-align: 1px;
 }

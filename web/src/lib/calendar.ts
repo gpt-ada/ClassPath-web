@@ -115,3 +115,27 @@ export function summarize(result: PlanResult): Summary {
 export function firstPlannerWithResults(result: PlanResult): Planner {
   return result.csp.schedules.length || !result.rl.schedules.length ? "csp" : "rl";
 }
+
+export const DAY_PLURALS: Record<Day, string> = {
+  Mon: "Mondays", Tue: "Tuesdays", Wed: "Wednesdays", Thu: "Thursdays", Fri: "Fridays", Sat: "Saturdays", Sun: "Sundays",
+};
+
+/** "Tuesdays", "Tuesdays and Thursdays", "Mondays, Tuesdays and Fridays" */
+export function listDays(days: Day[]): string {
+  const names = days.map((d) => DAY_PLURALS[d]);
+  return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+/**
+ * Classes that meet on days the student asked to avoid. The planners treat
+ * avoid_days as a preference (a scoring penalty), so a schedule can still use
+ * those days when nothing better fits; the UI must say so.
+ */
+export function avoidedDayClasses(details: MeetingDetail[], avoidDays: Day[]): { courses: string[]; days: Day[] } {
+  const courses = new Set<string>(), days = new Set<Day>();
+  for (const d of details) for (const m of d.meetings) for (const day of m.days ?? []) {
+    if (avoidDays.includes(day)) { courses.add(d.course_id); days.add(day); }
+  }
+  const order: Day[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  return { courses: [...courses], days: order.filter((d) => days.has(d)) };
+}

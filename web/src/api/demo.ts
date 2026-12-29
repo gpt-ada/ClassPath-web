@@ -12,18 +12,36 @@ const DAYS: Record<string, Day> = {
   mondays: "Mon", tuesdays: "Tue", wednesdays: "Wed", thursdays: "Thu", fridays: "Fri",
 };
 
-/** Real Fall 2026 meeting times from a ClassPath run. */
-const KNOWN: Record<string, { credits: number; days: Day[]; start: string; end: string }> = {
-  "CSCI 23500": { credits: 3, days: ["Tue", "Thu"], start: "08:30", end: "09:45" },
-  "MATH 15500": { credits: 4, days: ["Tue", "Thu"], start: "11:00", end: "12:50" },
-  "STAT 21300": { credits: 3, days: ["Tue", "Thu"], start: "17:30", end: "18:45" },
-  "CSCI 26000": { credits: 3, days: ["Tue", "Thu"], start: "19:00", end: "20:15" },
+type Slot = { days: Day[]; start: string; end: string };
+
+/**
+ * Sample sections. The first section of each course is the real Fall 2026
+ * meeting time from a ClassPath run; the extra sections are made up so the demo
+ * can show days to avoid working. STAT 21300 and CSCI 26000 have only one
+ * section, so avoiding Tuesdays or Thursdays shows the "best fit" warning.
+ */
+const KNOWN: Record<string, { credits: number; sections: Slot[] }> = {
+  "CSCI 23500": { credits: 3, sections: [{ days: ["Tue", "Thu"], start: "08:30", end: "09:45" }, { days: ["Mon", "Wed"], start: "10:00", end: "11:15" }] },
+  "MATH 15500": { credits: 4, sections: [{ days: ["Tue", "Thu"], start: "11:00", end: "12:50" }, { days: ["Mon", "Wed"], start: "13:00", end: "14:50" }] },
+  "STAT 21300": { credits: 3, sections: [{ days: ["Tue", "Thu"], start: "17:30", end: "18:45" }] },
+  "CSCI 26000": { credits: 3, sections: [{ days: ["Tue", "Thu"], start: "19:00", end: "20:15" }] },
 };
-const FALLBACK_SLOTS = [
-  { days: ["Mon", "Wed"] as Day[], start: "10:00", end: "11:15" },
-  { days: ["Mon", "Wed"] as Day[], start: "13:00", end: "14:15" },
-  { days: ["Mon", "Wed"] as Day[], start: "15:30", end: "16:45" },
+const FALLBACK_SECTIONS: Slot[] = [
+  { days: ["Mon", "Wed"], start: "15:30", end: "16:45" },
+  { days: ["Tue", "Thu"], start: "14:00", end: "15:15" },
+  { days: ["Mon", "Wed"], start: "17:30", end: "18:45" },
+  { days: ["Fri"], start: "10:00", end: "12:30" },
 ];
+
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+const overlaps = (a: Slot, b: Slot) => a.days.some((d) => b.days.includes(d)) && toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end);
+
+/** Like the real planners: prefer sections off avoided days, never double-book. */
+export function pickSection(options: Slot[], chosen: Slot[], avoid: Day[]): Slot {
+  const free = options.filter((o) => !chosen.some((c) => overlaps(o, c)));
+  const pool = free.length ? free : options;
+  return pool.find((o) => !o.days.some((d) => avoid.includes(d))) ?? pool[0];
+}
 
 export function parseDemoMessage(message: string): Constraints {
   const text = message.replace(/[–—]/g, "-");
@@ -50,9 +68,12 @@ export function parseDemoMessage(message: string): Constraints {
       : constraints.required;
     bucket.push(...codes.filter((c) => !bucket.includes(c)));
   }
-  for (const match of text.matchAll(/no\s+(\w+)/gi)) {
-    const day = DAYS[match[1].toLowerCase()];
-    if (day && !constraints.prefs.avoid_days.includes(day)) constraints.prefs.avoid_days.push(day);
+  // "No Tuesdays or Thursdays", "avoid Mondays and Fridays", "not on Fridays"
+  for (const match of text.matchAll(/\b(?:no|avoid|not on)\b([^.;!?]*)/gi)) {
+    for (const word of match[1].toLowerCase().split(/[^a-z]+/)) {
+      const day = DAYS[word];
+      if (day && !constraints.prefs.avoid_days.includes(day)) constraints.prefs.avoid_days.push(day);
+    }
   }
   if (!constraints.required.length && !constraints.optional.length) {
     throw new ApiError("Your request is missing: the courses you want. Please list course codes like CSCI 23500.", "needs_info");
@@ -68,17 +89,20 @@ export async function demoInterpret(message: string): Promise<Constraints> {
 
 export function buildDemoResult(constraints: Constraints): PlanResult {
   const courses = [...constraints.required, ...constraints.optional];
-  let slot = 0;
   const details: MeetingDetail[] = [];
+  const chosen: Slot[] = [];
   let credits = 0;
-  for (const course of courses) {
-    const known = KNOWN[course] ?? { credits: 3, ...FALLBACK_SLOTS[slot++ % FALLBACK_SLOTS.length] };
-    credits += known.credits;
+  courses.forEach((course, i) => {
+    const known = KNOWN[course];
+    const options = known?.sections ?? [FALLBACK_SECTIONS[i % FALLBACK_SECTIONS.length], ...FALLBACK_SECTIONS];
+    const slot = pickSection(options, chosen, constraints.prefs.avoid_days);
+    chosen.push(slot);
+    credits += known?.credits ?? 3;
     details.push({
-      course_id: course, section_id: `${course.replace(" ", "")}-01`, component: "lecture", schedule_type: "scheduled",
-      meetings: [{ days: known.days, start: known.start, end: known.end, ...demoDates(constraints.term) }],
+      course_id: course, section_id: `${course.replace(" ", "")}-0${options.indexOf(slot) + 1}`, component: "lecture", schedule_type: "scheduled",
+      meetings: [{ ...slot, ...demoDates(constraints.term) }],
     });
-  }
+  });
   if (credits < constraints.min_credits) {
     const message = `The courses you listed add up to at most ${credits} credits, but you asked for at least ${constraints.min_credits}. Add more optional courses or lower your minimum credits.`;
     return {

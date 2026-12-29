@@ -33,6 +33,13 @@ parser in place of the LLM. The three example prompts show each outcome:
 | Just CSCI 23500 next fall (3–6 credits) | Both planners find a schedule |
 | 12–15 credits but only one course | Can't be scheduled (credit check) |
 
+Days to avoid are a **preference** in both planners (a scoring penalty, not a
+rule), so a schedule can still use them when nothing better fits. The UI then
+shows a warning above the calendar and marks those classes. In demo mode, try
+"Fall 2026, 6 to 9 credits. I need CSCI 23500 and STAT 21300. No Tuesdays or
+Thursdays.": CSCI 23500 moves to Mon/Wed, and STAT 21300 (only offered Tue/Thu)
+triggers the warning.
+
 In demo mode, a message without a credit range shows the "needs more info"
 reply, and a message containing the word `offline` shows the error state.
 

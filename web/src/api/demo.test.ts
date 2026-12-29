@@ -22,3 +22,17 @@ describe("demo mode", () => {
     expect(buildDemoResult(parseDemoMessage("Fall 2026, 12 to 15 credits. I need CSCI 23500.")).summary?.status).toBe("infeasible");
   });
 });
+
+describe("demo days to avoid", () => {
+  it("moves a course to another section when its usual days are avoided", () => {
+    const c = parseDemoMessage("Fall 2026, 3 to 6 credits. I need CSCI 23500. No Tuesdays or Thursdays.");
+    expect(c.prefs.avoid_days).toEqual(["Tue", "Thu"]);
+    const days = buildDemoResult(c).csp.schedules[0].meeting_details![0].meetings[0].days;
+    expect(days).toEqual(["Mon", "Wed"]);
+  });
+
+  it("keeps the only section when nothing else fits, so the UI can warn", () => {
+    const c = parseDemoMessage("Fall 2026, 3 to 6 credits. I need STAT 21300. No Tuesdays.");
+    expect(buildDemoResult(c).csp.schedules[0].meeting_details![0].meetings[0].days).toEqual(["Tue", "Thu"]);
+  });
+});

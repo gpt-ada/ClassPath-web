@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { Day, Planner } from "../api/types";
-import { buildBlocks, summarize } from "../lib/calendar";
+import { avoidedDayClasses, buildBlocks, listDays, summarize } from "../lib/calendar";
 import { addDays, firstClassWeek, formatShort, formatWeek, meetingsInWeek, mondayOf, termRange, toIso } from "../lib/dates";
 import type { ChatState } from "../state/chat";
 import { Calendar } from "./Calendar";
@@ -68,6 +68,7 @@ export function SchedulePanel({ state, term, avoidDays, onSelectPlanner, onSelec
   }
 
   const validity = current?.evaluation?.validation?.status;
+  const avoided = current ? avoidedDayClasses(current.meeting_details ?? [], avoidDays) : null;
   return (
     <section className="schedule-panel" aria-label="Schedule results">
       <div className="toolbar">
@@ -93,6 +94,17 @@ export function SchedulePanel({ state, term, avoidDays, onSelectPlanner, onSelec
           ))}
         </div>
       </div>
+
+      {avoided && avoided.days.length > 0 && !overlay && (
+        <div className="avoid-banner" role="note">
+          <WarnIcon small />
+          <p>
+            <strong>This schedule has classes on {listDays(avoided.days)}</strong>, which you asked to avoid
+            ({avoided.courses.join(", ")}). Days to avoid are a preference, so ClassPath showed the best fit it found.
+          </p>
+          <button className="btn secondary small" onClick={onEditRequest}>Edit request</button>
+        </div>
+      )}
 
       <div className="calendar-wrap">
         <Calendar details={current?.meeting_details ?? []} avoidDays={avoidDays} weekStart={weekStart} range={range} />
@@ -141,6 +153,7 @@ function CalendarIcon() {
   return <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" stroke="#8A90AB" strokeWidth="1.6" /><path d="M3 10h18M8 3v4M16 3v4" stroke="#8A90AB" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 }
 
-function WarnIcon() {
-  return <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5L2.8 19.5h18.4L12 3.5z" fill="#FFF3DA" stroke="#D98A00" strokeWidth="1.6" strokeLinejoin="round" /><path d="M12 10v4.5" stroke="#D98A00" strokeWidth="1.8" strokeLinecap="round" /><circle cx="12" cy="17" r="1" fill="#D98A00" /></svg>;
+function WarnIcon({ small }: { small?: boolean }) {
+  const size = small ? 20 : 36;
+  return <svg width={size} height={size} style={{ flexShrink: 0 }} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5L2.8 19.5h18.4L12 3.5z" fill="#FFF3DA" stroke="#D98A00" strokeWidth="1.6" strokeLinejoin="round" /><path d="M12 10v4.5" stroke="#D98A00" strokeWidth="1.8" strokeLinecap="round" /><circle cx="12" cy="17" r="1" fill="#D98A00" /></svg>;
 }
