@@ -3,7 +3,7 @@
 // interpreter here is a simple keyword parser, not the real LLM.
 
 import { TERM_DATES } from "../lib/dates";
-import { ApiError, type Constraints, type Day, type MeetingDetail, type PlanResult, type PlannedSchedule } from "./types";
+import { ApiError, type Constraints, type Day, type MeetingDetail, type PlanResult, type PlannedSchedule, type PrereqHelp } from "./types";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -32,6 +32,23 @@ const FALLBACK_SECTIONS: Slot[] = [
   { days: ["Mon", "Wed"], start: "17:30", end: "18:45" },
   { days: ["Fri"], start: "10:00", end: "12:30" },
 ];
+
+/** Real prerequisite rule from the Fall 2026 catalog. */
+const PREREQS: Record<string, { courses: string[]; grade: string }> = {
+  "CSCI 23500": { courses: ["CSCI 13500", "CSCI 15000", "MATH 15000"], grade: "C" },
+};
+
+const join = (items: string[]) => (items.length === 1 ? items[0] : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
+/** Same wording as the backend's missing_prerequisites(). */
+function prereqHelp(course: string, completed: string[]): PrereqHelp | null {
+  const rule = PREREQS[course];
+  const missing = rule ? rule.courses.filter((c) => !completed.includes(c)) : [];
+  if (!rule || !missing.length) return null;
+  const them = missing.length === 1 ? "it" : "them";
+  return { course, missing, choices: [], grade: rule.grade,
+    message: `${course} requires ${join(missing)} (${rule.grade} or better). If you've taken ${them}, add ${them} as completed.` };
+}
 
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 const overlaps = (a: Slot, b: Slot) => a.days.some((d) => b.days.includes(d)) && toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end);
@@ -88,7 +105,31 @@ export async function demoInterpret(message: string): Promise<Constraints> {
 }
 
 export function buildDemoResult(constraints: Constraints): PlanResult {
-  const courses = [...constraints.required, ...constraints.optional];
+  const requested = [...constraints.required, ...constraints.optional];
+  const creditsOf = (c: string) => KNOWN[c]?.credits ?? 3;
+
+  // Like the backend: the credit check runs before either planner.
+  const possible = requested.reduce((sum, c) => sum + creditsOf(c), 0);
+  if (possible < constraints.min_credits) {
+    const message = `The courses you listed add up to at most ${possible} credits, but you asked for at least ${constraints.min_credits}. Add more optional courses or lower your minimum credits.`;
+    return {
+      constraints, csp: { schedules: [] }, rl: { schedules: [] },
+      summary: { status: "infeasible", headline: "This request can't be scheduled as written.", csp: message, rl: message, prereqs: [] },
+    };
+  }
+
+  const prereqs = requested.map((c) => prereqHelp(c, constraints.completed)).filter((p): p is PrereqHelp => !!p);
+  const blocked = prereqs.map((p) => p.course);
+  const names = join(blocked);
+  if (constraints.required.some((c) => blocked.includes(c))) {
+    return {
+      constraints, csp: { schedules: [] }, rl: { schedules: [] },
+      summary: { status: "none", headline: `You're missing prerequisites for ${names}.`,
+        csp: prereqs.map((p) => p.message).join(" "), rl: `Couldn't add ${names} for the same reason.`, prereqs },
+    };
+  }
+
+  const courses = requested.filter((c) => !blocked.includes(c));
   const details: MeetingDetail[] = [];
   const chosen: Slot[] = [];
   let credits = 0;
@@ -97,20 +138,16 @@ export function buildDemoResult(constraints: Constraints): PlanResult {
     const options = known?.sections ?? [FALLBACK_SECTIONS[i % FALLBACK_SECTIONS.length], ...FALLBACK_SECTIONS];
     const slot = pickSection(options, chosen, constraints.prefs.avoid_days);
     chosen.push(slot);
-    credits += known?.credits ?? 3;
+    credits += creditsOf(course);
     details.push({
       course_id: course, section_id: `${course.replace(" ", "")}-0${options.indexOf(slot) + 1}`, component: "lecture", schedule_type: "scheduled",
       meetings: [{ ...slot, ...demoDates(constraints.term) }],
     });
   });
-  if (credits < constraints.min_credits) {
-    const message = `The courses you listed add up to at most ${credits} credits, but you asked for at least ${constraints.min_credits}. Add more optional courses or lower your minimum credits.`;
-    return {
-      constraints, csp: { schedules: [] }, rl: { schedules: [] },
-      summary: { status: "infeasible", headline: "This request can't be scheduled as written.", csp: message, rl: message },
-    };
-  }
+
   const schedule: PlannedSchedule = { credits, meeting_details: details, evaluation: { validation: { status: "valid" } } };
+  const leftOut = blocked.length ? ` It left out ${names} because of missing prerequisites.` : "";
+  const cspText = `Found 1 schedule. The best one has ${credits} credits.${leftOut}`;
   // Mirrors the real behavior: RL handles small requests but dead-ends on tight ones.
   const rlSucceeds = courses.length <= 2;
   return {
@@ -118,11 +155,9 @@ export function buildDemoResult(constraints: Constraints): PlanResult {
     csp: { schedules: [schedule] },
     rl: { schedules: rlSucceeds ? [{ meeting_details: details, evaluation: schedule.evaluation }] : [] },
     summary: rlSucceeds
-      ? { status: "both", headline: "Both planners found a schedule.",
-          csp: `Found 1 schedule. The best one has ${credits} credits.`, rl: "Found 1 schedule." }
-      : { status: "csp_only", headline: "The CSP planner found a schedule; the RL planner didn't.",
-          csp: `Found 1 schedule. The best one has ${credits} credits.`,
-          rl: "Got within 2 credits of your minimum, then ran out of courses that fit. It picks one section at a time and can't undo a choice." },
+      ? { status: "both", headline: "Both planners found a schedule.", csp: cspText, rl: "Found 1 schedule.", prereqs }
+      : { status: "csp_only", headline: "The CSP planner found a schedule; the RL planner didn't.", csp: cspText,
+          rl: "Got within 2 credits of your minimum, then ran out of courses that fit. It picks one section at a time and can't undo a choice.", prereqs },
   };
 }
 

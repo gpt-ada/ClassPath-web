@@ -40,6 +40,11 @@ shows a warning above the calendar and marks those classes. In demo mode, try
 Thursdays.": CSCI 23500 moves to Mon/Wed, and STAT 21300 (only offered Tue/Thu)
 triggers the warning.
 
+When a course is left out for missing prerequisites, the reply names the
+missing courses (e.g. "CSCI 23500 requires CSCI 13500, CSCI 15000 and MATH 15000
+(C or better)") and offers **I've taken these**, which adds them as completed
+and plans again. Try "Fall 2026, 3 to 6 credits. I need CSCI 23500." in demo mode.
+
 In demo mode, a message without a credit range shows the "needs more info"
 reply, and a message containing the word `offline` shows the error state.
 

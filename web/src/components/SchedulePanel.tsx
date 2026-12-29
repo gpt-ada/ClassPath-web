@@ -12,13 +12,15 @@ interface Props {
   onSelectPlanner: (p: Planner) => void;
   onSelectResult: (i: number) => void;
   onEditRequest: () => void;
+  /** Add missing prerequisites as completed and plan again. */
+  onAddCompleted: (courses: string[]) => void;
 }
 
 const PLANNER_NAMES: Record<Planner, string> = { csp: "CSP", rl: "RL" };
 
 const WEEK_MS = 7 * 24 * 3600 * 1000;
 
-export function SchedulePanel({ state, term, avoidDays, onSelectPlanner, onSelectResult, onEditRequest }: Props) {
+export function SchedulePanel({ state, term, avoidDays, onSelectPlanner, onSelectResult, onEditRequest, onAddCompleted }: Props) {
   const { result, planner, resultIndex, phase } = state;
   const schedules = result ? result[planner].schedules : [];
   const current = schedules[resultIndex];
@@ -48,6 +50,16 @@ export function SchedulePanel({ state, term, avoidDays, onSelectPlanner, onSelec
     overlay = <CalendarMessage title="Building your schedules…" body="This usually takes a few seconds. The first request after a while can take up to a minute." spinner />;
   } else if (result && summary?.status === "infeasible") {
     overlay = <CalendarMessage tone="warn" title="This request can't be scheduled" body={summary.csp} action={{ label: "Edit request", onClick: onEditRequest }} />;
+  } else if (result && !current && summary?.status === "none" && summary.prereqs?.length) {
+    const missing = [...new Set(summary.prereqs.flatMap((p) => p.missing))];
+    overlay = (
+      <CalendarMessage
+        tone="warn"
+        title={summary.headline}
+        body={summary.prereqs.map((p) => p.message).join(" ")}
+        action={missing.length ? { label: "I've taken these", onClick: () => onAddCompleted(missing) } : { label: "Edit request", onClick: onEditRequest }}
+      />
+    );
   } else if (result && !current) {
     const otherHas = result[other].schedules.length > 0;
     overlay = (

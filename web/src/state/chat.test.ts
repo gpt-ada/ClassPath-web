@@ -47,6 +47,17 @@ describe("chat flow", () => {
     expect(s.messages.some((m) => m.kind === "error")).toBe(false);
   });
 
+  it("adds missing prerequisites as completed and plans again", () => {
+    let s = chatReducer(initialState, { type: "planned", result: { constraints, csp: { schedules: [] }, rl: { schedules: [] } } });
+    const results = s.messages.at(-1)!;
+    const next = { ...constraints, completed: ["CSCI 13500"] };
+    s = chatReducer(s, { type: "addCompleted", resultsId: results.id, courses: ["CSCI 13500"], constraints: next });
+    expect(s.phase).toBe("planning");
+    expect(s.messages.find((m) => m.id === results.id)).toMatchObject({ prereqsAdded: true });
+    expect(s.messages.at(-2)).toMatchObject({ kind: "bot", text: "Added CSCI 13500 as completed. Building your schedules again." });
+    expect(s.messages.at(-1)).toMatchObject({ kind: "confirm", submitted: true, constraints: { completed: ["CSCI 13500"] } });
+  });
+
   it("reopens an editable card from the last result", () => {
     let s = chatReducer(initialState, { type: "planned", result: { constraints, csp: { schedules: [] }, rl: { schedules: [] } } });
     s = chatReducer(s, { type: "editRequest" });

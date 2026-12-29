@@ -48,6 +48,15 @@ export default function App() {
     else void runPlan(message.retry.constraints);
   };
 
+  /** "I've taken these": add the missing prerequisites as completed and plan again. */
+  const addCompleted = (resultsId: number, courses: string[]) => {
+    const base = state.result?.constraints ?? currentConstraints(state);
+    if (!base) return;
+    const next = { ...base, completed: [...new Set([...base.completed, ...courses])] };
+    dispatch({ type: "addCompleted", resultsId, courses, constraints: next });
+    void runPlan(next);
+  };
+
   const constraints = currentConstraints(state);
   return (
     <div className="app">
@@ -60,6 +69,7 @@ export default function App() {
           onFindSchedules={findSchedules}
           onRetry={retry}
           onEditRequest={() => dispatch({ type: "editRequest" })}
+          onAddCompleted={addCompleted}
         />
         <SchedulePanel
           state={state}
@@ -68,6 +78,10 @@ export default function App() {
           onSelectPlanner={(planner) => dispatch({ type: "selectPlanner", planner })}
           onSelectResult={(index) => dispatch({ type: "selectResult", index })}
           onEditRequest={() => dispatch({ type: "editRequest" })}
+          onAddCompleted={(courses) => {
+            const latest = [...state.messages].reverse().find((m) => m.kind === "results");
+            if (latest) addCompleted(latest.id, courses);
+          }}
         />
       </main>
     </div>

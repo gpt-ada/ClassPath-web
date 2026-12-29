@@ -244,3 +244,11 @@ button:disabled { cursor: not-allowed; }
   display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 6px; border-radius: 50%;
   background: var(--warn); color: #fff; font-size: 10px; font-weight: 700; vertical-align: 1px;
 }
+
+/* Missing prerequisites: quick "I've taken these" fix */
+.panel-note { margin: 0; font-size: 12px; line-height: 1.45; color: #5a6180; }
+.prereq-fix { display: flex; flex-direction: column; gap: 8px; width: 100%; padding-top: 10px; border-top: 1px solid #e1e5ef; }
+.prereq-fix-label { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #8a90ab; }
+.prereq-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.prereq-chips .chip { background: #fff; }
+.prereq-actions { display: flex; gap: 8px; flex-wrap: wrap; }

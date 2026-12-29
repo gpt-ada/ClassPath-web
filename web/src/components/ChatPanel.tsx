@@ -29,9 +29,10 @@ interface Props {
   onFindSchedules: (id: number, c: Constraints) => void;
   onRetry: (message: Extract<Message, { kind: "error" }>) => void;
   onEditRequest: () => void;
+  onAddCompleted: (resultsId: number, courses: string[]) => void;
 }
 
-export function ChatPanel({ state, onSend, onEditConstraints, onFindSchedules, onRetry, onEditRequest }: Props) {
+export function ChatPanel({ state, onSend, onEditConstraints, onFindSchedules, onRetry, onEditRequest, onAddCompleted }: Props) {
   const busy = isBusy(state.phase);
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" }); }, [state.messages.length, state.phase]);
@@ -47,6 +48,7 @@ export function ChatPanel({ state, onSend, onEditConstraints, onFindSchedules, o
               <MessageView
                 key={m.id} message={m} busy={busy}
                 onEditConstraints={onEditConstraints} onFindSchedules={onFindSchedules} onRetry={onRetry} onEditRequest={onEditRequest}
+                onAddCompleted={onAddCompleted}
               />
             ))}
             {state.phase === "interpreting" && <Typing />}
@@ -75,7 +77,7 @@ function Welcome({ onPick }: { onPick: (text: string) => void }) {
   );
 }
 
-function MessageView({ message: m, busy, onEditConstraints, onFindSchedules, onRetry, onEditRequest }: { message: Message; busy: boolean } & Omit<Props, "state" | "onSend">) {
+function MessageView({ message: m, busy, onEditConstraints, onFindSchedules, onRetry, onEditRequest, onAddCompleted }: { message: Message; busy: boolean } & Omit<Props, "state" | "onSend">) {
   switch (m.kind) {
     case "user":
       return <div className="msg user"><div className="bubble">{m.text}</div></div>;
@@ -93,6 +95,8 @@ function MessageView({ message: m, busy, onEditConstraints, onFindSchedules, onR
     case "results": {
       const s = m.summary;
       const cantSchedule = s.status === "infeasible" || s.status === "none";
+      const missing = [...new Set((s.prereqs ?? []).flatMap((p) => p.missing))];
+      const hasChoices = !m.prereqsAdded && (s.prereqs ?? []).some((p) => p.choices.length > 0);
       return (
         <>
           <BotRow><div className="bubble">{s.headline}</div></BotRow>
@@ -106,7 +110,19 @@ function MessageView({ message: m, busy, onEditConstraints, onFindSchedules, onR
                   <PlannerLine name="RL" ok={s.status === "both" || s.status === "rl_only"} text={s.rl} />
                 </>
               )}
-              {cantSchedule && <button className="btn secondary small" onClick={onEditRequest} disabled={busy}>Edit request</button>}
+              {s.status !== "none" && s.status !== "infeasible" && s.prereqs?.map((p) => <p key={p.course} className="panel-note">{p.message}</p>)}
+              {missing.length > 0 && !m.prereqsAdded && (
+                <div className="prereq-fix">
+                  <div className="prereq-fix-label">Add as completed</div>
+                  <div className="prereq-chips">{missing.map((c) => <span className="chip" key={c}>{c}</span>)}</div>
+                  <div className="prereq-actions">
+                    <button className="btn primary small" onClick={() => onAddCompleted(m.id, missing)} disabled={busy}>I've taken these</button>
+                    <button className="btn secondary small" onClick={onEditRequest} disabled={busy}>Edit request</button>
+                  </div>
+                </div>
+              )}
+              {hasChoices && <p className="panel-note">For “one of” requirements, add the course you took with Edit request.</p>}
+              {cantSchedule && missing.length === 0 && <button className="btn secondary small" onClick={onEditRequest} disabled={busy}>Edit request</button>}
             </div>
           </div>
         </>

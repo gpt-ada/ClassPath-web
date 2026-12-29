@@ -43,11 +43,21 @@ export interface PlannedSchedule {
 
 export type SummaryStatus = "both" | "csp_only" | "rl_only" | "none" | "infeasible";
 
+/** A course left out because prerequisites are missing (summary.prereqs). */
+export interface PrereqHelp {
+  course: string;
+  missing: string[]; // courses the student can add as completed
+  choices: string[][]; // "one of" groups for OR rules
+  grade: string | null; // minimum grade, e.g. "C"
+  message: string;
+}
+
 export interface Summary {
   status: SummaryStatus;
   headline: string;
   csp: string;
   rl: string;
+  prereqs?: PrereqHelp[];
 }
 
 export interface PlanResult {
