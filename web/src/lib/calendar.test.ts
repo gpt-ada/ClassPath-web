@@ -58,3 +58,13 @@ describe("summarize", () => {
     expect(summarize({ ...base, summary })).toBe(summary);
   });
 });
+
+describe("avoided days", () => {
+  it("finds classes that land on avoided days", async () => {
+    const { avoidedDayClasses, listDays } = await import("./calendar");
+    const result = avoidedDayClasses([detail("STAT 21300", ["Tue", "Thu"], "17:30", "18:45"), detail("CSCI 23500", ["Mon", "Wed"], "10:00", "11:15")], ["Thu", "Tue", "Fri"]);
+    expect(result).toEqual({ courses: ["STAT 21300"], days: ["Tue", "Thu"] });
+    expect(listDays(result.days)).toBe("Tuesdays and Thursdays");
+    expect(listDays(["Mon", "Tue", "Fri"])).toBe("Mondays, Tuesdays and Fridays");
+  });
+});

@@ -55,11 +55,14 @@ export function Calendar({ details, avoidDays, weekStart, range }: Props) {
                 .filter((b) => b.day === c.day && !c.outside && (!c.date || meetsOn(c.date, b.startDate, b.endDate)))
                 .map((b) => (
                   <div
-                    key={b.key} className="course-block"
+                    key={b.key} className={`course-block${c.avoided ? " on-avoided-day" : ""}`}
                     style={{ top: top(b.start) + 2, height: Math.max(top(b.end) - top(b.start) - 4, 22), background: b.color.bg, borderLeftColor: b.color.accent }}
-                    title={`${b.courseId} · ${b.component} · ${DAY_NAMES[c.day]} ${formatRange(b.start, b.end)}`}
+                    title={`${b.courseId} · ${b.component} · ${DAY_NAMES[c.day]} ${formatRange(b.start, b.end)}${c.avoided ? " · on a day you asked to avoid" : ""}`}
                   >
-                    <div className="course-code">{b.courseId}</div>
+                    <div className="course-code">
+                      {b.courseId}
+                      {c.avoided && <span className="avoid-flag" aria-label="on a day you asked to avoid">!</span>}
+                    </div>
                     <div className="course-meta">{b.component} · {formatRange(b.start, b.end)}</div>
                   </div>
                 ))}

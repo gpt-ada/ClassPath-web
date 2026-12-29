@@ -9,7 +9,7 @@ export type Message =
   | { id: number; kind: "user"; text: string }
   | { id: number; kind: "bot"; text: string }
   | { id: number; kind: "confirm"; constraints: Constraints; submitted: boolean }
-  | { id: number; kind: "results"; summary: Summary }
+  | { id: number; kind: "results"; summary: Summary; prereqsAdded?: boolean }
   | { id: number; kind: "error"; text: string; retry: Retry };
 
 export interface ChatState {
@@ -31,6 +31,7 @@ export type Action =
   | { type: "planStarted"; id: number; constraints: Constraints }
   | { type: "planned"; result: PlanResult }
   | { type: "editRequest" }
+  | { type: "addCompleted"; resultsId: number; courses: string[]; constraints: Constraints }
   | { type: "selectPlanner"; planner: Planner }
   | { type: "selectResult"; index: number };
 
@@ -91,6 +92,16 @@ export function chatReducer(state: ChatState, action: Action): ChatState {
       const constraints = state.result?.constraints ?? lastConstraints(state);
       if (!constraints) return state;
       return { ...push(state, { kind: "confirm", constraints, submitted: false }), phase: "confirming" };
+    }
+    case "addCompleted": {
+      const marked = { ...state, messages: state.messages.map((m) => (m.id === action.resultsId && m.kind === "results" ? { ...m, prereqsAdded: true } : m)) };
+      const list = action.courses.length === 1 ? action.courses[0] : `${action.courses.slice(0, -1).join(", ")} and ${action.courses.at(-1)}`;
+      return {
+        ...push(marked,
+          { kind: "bot", text: `Added ${list} as completed. Building your schedules again.` },
+          { kind: "confirm", constraints: action.constraints, submitted: true }),
+        phase: "planning", result: null, resultIndex: 0,
+      };
     }
     case "selectPlanner":
       return { ...state, planner: action.planner, resultIndex: 0 };

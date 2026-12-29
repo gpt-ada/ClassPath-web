@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Constraints, Day } from "../api/types";
-import { WEEKDAYS, formatTerm } from "../lib/calendar";
+import { DAY_PLURALS, WEEKDAYS, formatTerm } from "../lib/calendar";
 
 const TERMS = ["2026-fall", "2027-spring"];
 
@@ -22,7 +22,7 @@ export function ConfirmCard({ constraints, submitted, disabled, onChange, onSubm
     ["Required", c.required],
     ["Optional", c.optional],
     ["Completed", c.completed],
-    ["Avoid", c.prefs.avoid_days.map(longDay)],
+    ["Prefer to avoid", c.prefs.avoid_days.map((d) => DAY_PLURALS[d])],
     ["Times", timeWindow(c)],
   ];
 
@@ -100,12 +100,13 @@ function EditForm({ constraints, onSave, onCancel }: { constraints: Constraints;
       <label className="field"><span>Optional courses</span><input value={draft.optional} onChange={(e) => set({ optional: e.target.value })} /></label>
       <label className="field"><span>Completed courses</span><input value={draft.completed} onChange={(e) => set({ completed: e.target.value })} /></label>
       <fieldset className="field">
-        <legend>Days to avoid</legend>
+        <legend>Prefer to avoid</legend>
         <div className="day-toggles">
           {WEEKDAYS.map((d) => (
             <button type="button" key={d} className={`day-toggle${draft.avoid.includes(d) ? " on" : ""}`} aria-pressed={draft.avoid.includes(d)} onClick={() => toggleDay(d)}>{d}</button>
           ))}
         </div>
+        <span className="field-hint">ClassPath tries to keep these days free, but may use them if nothing else fits.</span>
       </fieldset>
       <div className="field-row">
         <label className="field"><span>Start after</span><input type="time" value={draft.earliest} onChange={(e) => set({ earliest: e.target.value })} /></label>
@@ -123,10 +124,6 @@ function EditForm({ constraints, onSave, onCancel }: { constraints: Constraints;
 /** "csci 235, MATH15500" -> ["CSCI 235", "MATH 15500"] */
 export function courses(text: string): string[] {
   return [...new Set(text.split(/[,;\n]/).map((s) => s.trim().toUpperCase().replace(/^([A-Z]+)\s*(\d)/, "$1 $2")).filter(Boolean))];
-}
-
-function longDay(day: Day) {
-  return { Mon: "Mondays", Tue: "Tuesdays", Wed: "Wednesdays", Thu: "Thursdays", Fri: "Fridays", Sat: "Saturdays", Sun: "Sundays" }[day];
 }
 
 function timeWindow(c: Constraints): string[] {

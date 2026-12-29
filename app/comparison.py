@@ -8,7 +8,7 @@ from app.evaluation import validate_schedule
 from app.planning import PlanningInput
 from app.rl.rewards import score_preferences
 from app.rl_adapter import PlannerConfig, plan_with_config
-from app.summary import build_summary, infeasible_credit_message, max_possible_credits
+from app.summary import build_summary, infeasible_credit_message, max_possible_credits, missing_prerequisites
 from app.rl_live_catalog import ClassPathCatalogReader, ClassPathConfig
 from csp_solver import solve
 
@@ -123,4 +123,6 @@ def compare_planners(request, *, reader=None, top_k=1):
     return {"data": source, "timing_seconds": {"retrieval": retrieval, "csp": csp_seconds, "rl": rl_seconds},
             "csp": {"schedules": csp_schedules, "report": csp_report},
             "rl": rl,
-            "summary": build_summary(csp_schedules, csp_report, rl)}
+            "summary": build_summary(csp_schedules, csp_report, rl, prereqs=missing_prerequisites(
+                csp_courses, planning.completed,
+                [cid for cid, why in (csp_report.get("blocked") or {}).items() if str(why).startswith("missing prereqs")]))}
