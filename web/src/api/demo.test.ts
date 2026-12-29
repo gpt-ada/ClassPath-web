@@ -52,3 +52,28 @@ describe("demo prerequisites", () => {
     expect(r.summary?.csp).toContain("It left out CSCI 23500 because of missing prerequisites.");
   });
 });
+
+describe("demo parsing of everyday phrasing", () => {
+  const PROMPT = "For Fall 2026, I've completed CSCI 135, CSCI 150, CSCI 160, MATH 150 and CSCI 235. I need CSCI 260 and I want courses related to artificial intelligence. Between 6 and 12 credits, no Fridays.";
+
+  it("understands 'between X and Y', short codes and an AI interest", () => {
+    const c = parseDemoMessage(PROMPT);
+    expect(c).toMatchObject({ min_credits: 6, max_credits: 12, required: ["CSCI 26000"], optional: ["CSCI 35000"],
+      completed: ["CSCI 13500", "CSCI 15000", "CSCI 16000", "MATH 15000", "CSCI 23500"] });
+    expect(c.prefs.avoid_days).toEqual(["Fri"]);
+  });
+
+  it("explains the AI course's prerequisites, then schedules both once they're added", () => {
+    const c = parseDemoMessage(PROMPT);
+    const first = buildDemoResult(c);
+    expect(first.summary?.headline).toBe("You're missing prerequisites for CSCI 35000.");
+    expect(first.summary?.prereqs?.[0].missing).toEqual(["CSCI 33500", "STAT 21300"]);
+    const second = buildDemoResult({ ...c, completed: [...c.completed, "CSCI 33500", "STAT 21300"] });
+    expect(second.summary?.status).toBe("both");
+    expect(second.csp.schedules[0].credits).toBe(6);
+  });
+
+  it("accepts exactly N credits", () => {
+    expect(parseDemoMessage("Fall 2026, exactly 3 credits. I need CSCI 26000.")).toMatchObject({ min_credits: 3, max_credits: 3 });
+  });
+});

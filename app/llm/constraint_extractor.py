@@ -154,6 +154,10 @@ Credit examples:
 min_credits: 12
 max_credits: 16
 
+"Between 6 and 12 credits":
+min_credits: 6
+max_credits: 12
+
 "Exactly 15 credits":
 min_credits: 15
 max_credits: 15
@@ -191,6 +195,24 @@ max_credits: null
   earliest_start: "10:00"
   latest_end: null
   avoid_days: ["Fri"]
+
+"No Fridays, please.":
+  earliest_start: null
+  latest_end: null
+  avoid_days: ["Fri"]
+
+"Fall 2026, 12 to 15 credits. I need CSCI 23500.":
+  earliest_start: null
+  latest_end: null
+  avoid_days: []
+
+"Mornings only, done by noon.":
+  earliest_start: null
+  latest_end: "12:00"
+  avoid_days: []
+
+- Only set earliest_start or latest_end when the student mentions a time.
+- Only list days in avoid_days that the student names.
 
 OUTPUT RULES:
 - Return only the JSON object matching the provided schema.
@@ -247,8 +269,72 @@ def interpret_request(student_prompt: str) -> InterpretedRequest:
         ) from error
 
 
+_RANGE_PATTERNS = (
+    re.compile(r"\bbetween\s+(\d{1,2})\s+(?:and|&)\s+(\d{1,2})\s*credits?\b", re.IGNORECASE),
+    re.compile(r"\b(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*credits?\b", re.IGNORECASE),
+)
+_EXACT_PATTERN = re.compile(r"\bexactly\s+(\d{1,2})\s*credits?\b", re.IGNORECASE)
+
+
+_TIME_MENTION = re.compile(
+    r"\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)(?![a-z])"   # 10am, 9:30 PM
+    r"|\b\d{1,2}:\d{2}\b"                                       # 14:30
+    r"|\b(?:morning|afternoon|evening|night|noon|midday|o'?clock)s?\b"
+    r"|\b(?:after|before|by|until|till|from|starting at|start at|end by)\s+\d{1,2}\b",
+    re.IGNORECASE,
+)
+_DAY_NAMES = {
+    "Mon": r"mon(?:day)?s?", "Tue": r"tue(?:s(?:day)?)?s?", "Wed": r"wed(?:nesday)?s?",
+    "Thu": r"thu(?:r(?:s(?:day)?)?)?s?", "Fri": r"fri(?:day)?s?", "Sat": r"sat(?:urday)?s?", "Sun": r"sun(?:day)?s?",
+}
+
+
+def mentions_time(text: str) -> bool:
+    """Whether the message says anything about class times."""
+    return bool(_TIME_MENTION.search(text))
+
+
+def named_days(text: str) -> set[str]:
+    """Day abbreviations whose names appear in the message ("Fridays" -> "Fri")."""
+    return {day for day, pattern in _DAY_NAMES.items() if re.search(rf"\b{pattern}\b", text, re.IGNORECASE)}
+
+
+def drop_invented_preferences(request: InterpretedRequest, text: str) -> None:
+    """Remove time and day preferences the student never mentioned.
+
+    Small models sometimes copy values from the prompt's examples (for
+    instance "before 10 AM" -> earliest_start 10:00) into an unrelated request.
+    A preference the student didn't state would silently remove valid classes."""
+    prefs = request.prefs
+    if not mentions_time(text) and (prefs.earliest_start or prefs.latest_end):
+        log.info("Dropping time preferences not in the message: %s-%s", prefs.earliest_start, prefs.latest_end)
+        prefs.earliest_start = None
+        prefs.latest_end = None
+    days = named_days(text)
+    kept = [day for day in prefs.avoid_days if day in days]
+    if kept != list(prefs.avoid_days):
+        log.info("Dropping avoided days not in the message: %s", sorted(set(prefs.avoid_days) - set(kept)))
+        prefs.avoid_days = kept
+
+
+def credit_range_from_text(text: str) -> tuple[int, int] | None:
+    """Common credit phrasings, read directly from the student's message.
+
+    A safety net for when the language model misses an explicit range such
+    as "between 6 and 12 credits". Returns (min, max) or None."""
+    for pattern in _RANGE_PATTERNS:
+        match = pattern.search(text)
+        if match:
+            return int(match.group(1)), int(match.group(2))
+    match = _EXACT_PATTERN.search(text)
+    if match:
+        return int(match.group(1)), int(match.group(1))
+    return None
+
+
 def extract_constraints(student_prompt: str) -> PlanningRequest:
     request = interpret_request(student_prompt)
+    drop_invented_preferences(request, student_prompt)
 
     missing = []
 
@@ -264,6 +350,13 @@ def extract_constraints(student_prompt: str) -> PlanningRequest:
     else:
         request.term = None
         missing.append("the semester and year you want to plan for")
+
+    if request.min_credits is None or request.max_credits is None:
+        stated = credit_range_from_text(student_prompt)
+        if stated:
+            log.info("Credit range read from text: %s", stated)
+            request.min_credits = request.min_credits if request.min_credits is not None else stated[0]
+            request.max_credits = request.max_credits if request.max_credits is not None else stated[1]
 
     if request.min_credits is None and request.max_credits is None:
         missing.append("your desired credit range")

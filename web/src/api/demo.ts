@@ -25,6 +25,8 @@ const KNOWN: Record<string, { credits: number; sections: Slot[] }> = {
   "MATH 15500": { credits: 4, sections: [{ days: ["Tue", "Thu"], start: "11:00", end: "12:50" }, { days: ["Mon", "Wed"], start: "13:00", end: "14:50" }] },
   "STAT 21300": { credits: 3, sections: [{ days: ["Tue", "Thu"], start: "17:30", end: "18:45" }] },
   "CSCI 26000": { credits: 3, sections: [{ days: ["Tue", "Thu"], start: "19:00", end: "20:15" }] },
+  "CSCI 33500": { credits: 3, sections: [{ days: ["Tue", "Thu"], start: "14:30", end: "15:45" }] },
+  "CSCI 35000": { credits: 3, sections: [{ days: ["Mon", "Wed"], start: "10:00", end: "11:15" }] },
 };
 const FALLBACK_SECTIONS: Slot[] = [
   { days: ["Mon", "Wed"], start: "15:30", end: "16:45" },
@@ -34,8 +36,9 @@ const FALLBACK_SECTIONS: Slot[] = [
 ];
 
 /** Real prerequisite rule from the Fall 2026 catalog. */
-const PREREQS: Record<string, { courses: string[]; grade: string }> = {
+const PREREQS: Record<string, { courses: string[]; grade: string | null }> = {
   "CSCI 23500": { courses: ["CSCI 13500", "CSCI 15000", "MATH 15000"], grade: "C" },
+  "CSCI 35000": { courses: ["CSCI 33500", "STAT 21300"], grade: null },
 };
 
 const join = (items: string[]) => (items.length === 1 ? items[0] : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
@@ -47,7 +50,7 @@ function prereqHelp(course: string, completed: string[]): PrereqHelp | null {
   if (!rule || !missing.length) return null;
   const them = missing.length === 1 ? "it" : "them";
   return { course, missing, choices: [], grade: rule.grade,
-    message: `${course} requires ${join(missing)} (${rule.grade} or better). If you've taken ${them}, add ${them} as completed.` };
+    message: `${course} requires ${join(missing)}${rule.grade ? ` (${rule.grade} or better)` : ""}. If you've taken ${them}, add ${them} as completed.` };
 }
 
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
@@ -64,7 +67,11 @@ export function parseDemoMessage(message: string): Constraints {
   const text = message.replace(/[–—]/g, "-");
   const year = text.match(/20\d\d/)?.[0] ?? "2026";
   const season = /spring/i.test(text) ? "spring" : "fall";
-  const credits = text.match(/(\d{1,2})\s*(?:-|to)\s*(\d{1,2})\s*credits?/i);
+  // Same phrasings the backend's credit_range_from_text() accepts.
+  const range = text.match(/between\s+(\d{1,2})\s+(?:and|&)\s+(\d{1,2})\s*credits?/i)
+    ?? text.match(/(\d{1,2})\s*(?:-|to)\s*(\d{1,2})\s*credits?/i);
+  const exact = text.match(/exactly\s+(\d{1,2})\s*credits?/i);
+  const credits = range ?? (exact ? [exact[0], exact[1], exact[1]] : null);
   if (!credits) {
     throw new ApiError(
       "Your request is missing: your desired credit range. Please include the semester and year, desired credit range, and requested courses or academic interests.",
@@ -78,7 +85,8 @@ export function parseDemoMessage(message: string): Constraints {
   };
   // Sort course codes by the sentence they appear in.
   for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-    const codes = (sentence.match(/\b[A-Z]{3,4}\s?\d{5}\b/g) ?? []).map((c) => c.replace(/^([A-Z]+)\s?/, "$1 "));
+    // "CSCI 135" is Hunter shorthand for "CSCI 13500".
+    const codes = [...sentence.matchAll(/\b([A-Z]{3,4})\s?(\d{3})(\d{2})?\b/g)].map((m) => `${m[1]} ${m[2]}${m[3] ?? "00"}`);
     if (!codes.length) continue;
     const bucket = /complet|finish|took|passed/i.test(sentence) ? constraints.completed
       : /also|would|optional|interested|maybe/i.test(sentence) ? constraints.optional
@@ -91,6 +99,11 @@ export function parseDemoMessage(message: string): Constraints {
       const day = DAYS[word];
       if (day && !constraints.prefs.avoid_days.includes(day)) constraints.prefs.avoid_days.push(day);
     }
+  }
+  // The live app finds courses for an interest with semantic search; the demo
+  // only knows one keyword so the flow can be tried.
+  if (/artificial intelligence|\bAI\b|machine learning/i.test(text) && !constraints.optional.includes("CSCI 35000")) {
+    constraints.optional.push("CSCI 35000");
   }
   if (!constraints.required.length && !constraints.optional.length) {
     throw new ApiError("Your request is missing: the courses you want. Please list course codes like CSCI 23500.", "needs_info");
@@ -144,6 +157,17 @@ export function buildDemoResult(constraints: Constraints): PlanResult {
       meetings: [{ ...slot, ...demoDates(constraints.term) }],
     });
   });
+
+  if (credits < constraints.min_credits) {
+    // Dropping courses with missing prerequisites left too few credits.
+    return {
+      constraints, csp: { schedules: [] }, rl: { schedules: [] },
+      summary: prereqs.length
+        ? { status: "none", headline: `You're missing prerequisites for ${names}.`,
+            csp: prereqs.map((p) => p.message).join(" "), rl: `Couldn't add ${names} for the same reason.`, prereqs }
+        : { status: "none", headline: "Neither planner found a schedule.", csp: "No combination of sections fits your credit range.", rl: "Didn't find a schedule.", prereqs },
+    };
+  }
 
   const schedule: PlannedSchedule = { credits, meeting_details: details, evaluation: { validation: { status: "valid" } } };
   const leftOut = blocked.length ? ` It left out ${names} because of missing prerequisites.` : "";
